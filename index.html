@@ -528,7 +528,7 @@
 <div id="kartuWA"></div>
 <div id="printArea"></div>
 <script>
-const APP_VERSION = "2026-11-23-target-harian-v3.0";
+const APP_VERSION = "2026-12-06-hutang-v3.1";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys_3TssKzKvycmsQqI8MHg12aqUnFUpuTl8ZACXAyUrK5mnWNsaC1bmbMd1Tt8GhTl/exec";
 
 // =====================================================================
@@ -1482,6 +1482,8 @@ function renderKas(){
     ["Saldo Awal", b => K(b).saldoAwal, "b", null],
     ["Kas masuk penjualan", b => K(b).masukPenjualan, "sub", "Penjualan Bersih"],
     ["Kas keluar operasi (bahan, gaji, OPEX)", b => -K(b).keluarOperasi, "sub", null],
+    ["Belum dibayar (hutang bertambah)", b => K(b).hutangMasuk || 0, "sub", "Hutang Supplier"],
+    ["Pembayaran hutang", b => -(K(b).hutangBayar || 0), "sub", "Hutang Supplier"],
     ["Arus Kas Operasi", b => K(b).operasi, "b grp", null],
     ["Beli aset", b => -K(b).beliAset, "sub", "Aset Tetap"],
     ["Uang muka (DP) pembelian", b => -(K(b).uangMuka || 0), "sub", "Uang Muka Pembelian"],
@@ -1493,7 +1495,8 @@ function renderKas(){
     ["Prive (owner withdrawal)", b => -K(b).prive, "sub", "Prive"],
     ["Arus Kas Pendanaan", b => K(b).pendanaan, "b grp", null],
     ["Saldo Akhir", b => K(b).saldoAkhir, "b tot", null]
-  ].filter(x => x[0] !== "Uang muka (DP) pembelian" || bs.some(b => K(b).uangMuka));
+  ].filter(x => x[0] !== "Uang muka (DP) pembelian" || bs.some(b => K(b).uangMuka))
+   .filter(x => (x[0] !== "Belum dibayar (hutang bertambah)" && x[0] !== "Pembayaran hutang") || bs.some(b => K(b).hutangMasuk || K(b).hutangBayar));
   const rows = baris.map(([lbl, fn, kls, dd]) => {
     const vals = bs.map(fn);
     const ytd = lbl === "Saldo Awal" ? vals[0] : lbl === "Saldo Akhir" ? vals[vals.length - 1] : vals.reduce((s, x) => s + x, 0);
@@ -1519,9 +1522,9 @@ function renderKas(){
   const tetap = biayaTetap3(M);
   cek += `<div class="kv"><span>Uang muka (DP) belum lunas</span><b>${rp(N.uangMuka || 0)}</b></div>
     <div class="kv"><span>Piutang (${piut.length} transaksi${piut.length ? ", tertua " + umurMax + " hari" : ""})</span><b>${rp(piut.reduce((s, p) => s + p.total, 0))}</b></div>
-    <div class="kv"><span>Hutang / PO belum dibayar</span><b>${rp(0)}</b></div>
+    <div class="kv"><span>Hutang supplier belum dibayar</span><b>${rp(N.hutangSupplier || 0)}</b></div>
     <div class="kv"><span>Runway <span class="info" data-tip="Kas ÷ rata-rata OPEX + penyusutan 3 bulan terakhir">i</span></span><b>${tetap > 0 ? angka(N.kas / tetap, 1) + " bulan" : "–"}</b></div>
-    <p class="note">Setoran rider dicatat harian & Procurement tidak mencatat hutang, jadi keduanya dianggap Rp0.</p>`;
+    <p class="note">Setoran rider dicatat harian, jadi dianggap Rp0. Hutang = pembelian berstatus Hutang (mis. SPayLater) yang belum dibayar.</p>`;
   $("cekKas").innerHTML = cek;
 
   const NP = P ? R.perusahaan[P].neraca : null;
