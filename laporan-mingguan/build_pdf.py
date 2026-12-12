@@ -147,7 +147,7 @@ if minus or d['satuanTakCocok']:
     if d['satuanTakCocok']: s += "; cek juga satuan pembelian yang tidak cocok dengan satuan stok (pembeliannya tidak masuk hitungan stok): " + ', '.join(d['satuanTakCocok'])
     saran.append(s + ".")
 if tot_piutang > 0 or tot_hutang > 0:
-    saran.append(f"Tagih piutang {rp(tot_piutang)} dan siapkan dana pelunasan hutang SPayLater {rp(tot_hutang)}.")
+    saran.append(f"<b>Settle data di Jeda Owner:</b> cek apakah piutang {rp(tot_piutang)} ({len(set(x['customer'] for x in piutang))} customer) dan hutang {rp(tot_hutang)} ({len(hutang)} pembelian) sebenarnya sudah dibayar tapi statusnya belum diubah. Ubah statusnya jika sudah; tagih/bayar jika memang belum. Rinciannya ada di halaman Arus Kas.")
 
 # ------------------------------------------------------------------ grafik
 C.tren_penjualan(W, TMP + '/tren.png')
@@ -282,9 +282,15 @@ kast = tabel(KR, [CW * 0.2, CW * 0.095, CW * 0.095, CW * 0.095], kanan=(1, 2, 3)
 HR = [['Hutang belum lunas', 'Tanggal', 'Nilai']] + [[h['item'][:38], tgl_pendek(h['tanggal']), rp(h['total'])] for h in hutang] + [['<b>Total</b>', '', f"<b>{rp(tot_hutang)}</b>"]]
 pg = {}
 for x in piutang: pg.setdefault(x['penjual'], [0, 0, 0]); pg[x['penjual']][0] += x['total']; pg[x['penjual']][1] += 1; pg[x['penjual']][2] = max(pg[x['penjual']][2], x['umur'])
-PR = [['Piutang (penjualan owner belum dibayar)', 'Trx', 'Umur maks.', 'Nilai']] + [[f"Penjual: {k}", str(v[1]), f"{v[2]} hari", rp(v[0])] for k, v in pg.items()] + [['<b>Total</b>', str(len(piutang)), '', f"<b>{rp(tot_piutang)}</b>"]]
-rightK = [img(TMP + '/kas.png', CW * 0.45), Spacer(1, 6), tabel(HR, [CW * 0.27, CW * 0.07, CW * 0.11], kanan=(2,)), Spacer(1, 6),
-          tabel(PR, [CW * 0.2, CW * 0.04, CW * 0.09, CW * 0.12], kanan=(1, 2, 3))]
+pc = {}
+for x in piutang:
+    c = pc.setdefault(x['customer'] or '(tanpa nama)', {'penjual': x['penjual'], 'nilai': 0, 'tgl': x['tanggal']}); c['nilai'] += x['total']; c['tgl'] = min(c['tgl'], x['tanggal'])
+pcs = sorted(pc.items(), key=lambda kv: kv[1]['tgl'])
+PR = [['Piutang belum dibayar (customer)', 'Penjual', 'Sejak', 'Nilai']] + [[k[:30], v['penjual'], tgl_pendek(v['tgl']), rp(v['nilai'])] for k, v in pcs[:6]]
+if len(pcs) > 6: PR.append([f"+{len(pcs) - 6} customer lain", "", "", rp(sum(v["nilai"] for k, v in pcs[6:]))])
+PR.append(['<b>Total</b>', '', '', f"<b>{rp(tot_piutang)}</b>"])
+rightK = [img(TMP + '/kas.png', CW * 0.4), Spacer(1, 6), tabel(HR, [CW * 0.27, CW * 0.07, CW * 0.11], kanan=(2,)), Spacer(1, 6),
+          tabel(PR, [CW * 0.2, CW * 0.08, CW * 0.06, CW * 0.11], kanan=(3,)), Spacer(1, 3), Paragraph('Status hutang & piutang diambil dari Jeda Owner. Bila sebenarnya sudah dibayar, ubah statusnya supaya kas & laporan akurat.', NOTE)]
 t4 = Table([[[kast, Spacer(1, 6), Paragraph('Saldo kas = saldo sistem Jeda Report (saldo awal + semua arus kas tercatat), belum dicocokkan dengan saldo rekening/tunai aktual.' + catatan_prive, NOTE)], rightK]],
            colWidths=[CW * 0.52, CW * 0.48])
 t4.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (0, 0), 12)]))
