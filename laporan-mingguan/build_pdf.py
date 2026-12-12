@@ -146,8 +146,8 @@ if minus or d['satuanTakCocok']:
     s = f"Lakukan stock opname untuk {', '.join(r['bahan'] for r in minus)}"
     if d['satuanTakCocok']: s += "; cek juga satuan pembelian yang tidak cocok dengan satuan stok (pembeliannya tidak masuk hitungan stok): " + ', '.join(d['satuanTakCocok'])
     saran.append(s + ".")
-if tot_piutang > 0 or tot_hutang > 0:
-    saran.append(f"<b>Settle data di Jeda Owner:</b> cek apakah piutang {rp(tot_piutang)} ({len(set(x['customer'] for x in piutang))} customer) dan hutang {rp(tot_hutang)} ({len(hutang)} pembelian) sebenarnya sudah dibayar tapi statusnya belum diubah. Ubah statusnya jika sudah; tagih/bayar jika memang belum. Rinciannya ada di halaman Arus Kas.")
+if True:
+    saran.append(f"<b>Settle data:</b> cek piutang {rp(tot_piutang)} ({len(set(x['customer'] for x in piutang))} customer) di Jeda Owner — kalau sudah dibayar, ubah statusnya; kalau belum, tagih. Kumpulkan juga kwitansi pembelian pekan ini lalu upload ke Claude supaya dicatat di Procurement. Rincian piutang ada di halaman Arus Kas.")
 
 # ------------------------------------------------------------------ grafik
 C.tren_penjualan(W, TMP + '/tren.png')
@@ -290,7 +290,7 @@ PR = [['Piutang belum dibayar (customer)', 'Penjual', 'Sejak', 'Nilai']] + [[k[:
 if len(pcs) > 6: PR.append([f"+{len(pcs) - 6} customer lain", "", "", rp(sum(v["nilai"] for k, v in pcs[6:]))])
 PR.append(['<b>Total</b>', '', '', f"<b>{rp(tot_piutang)}</b>"])
 rightK = [img(TMP + '/kas.png', CW * 0.4), Spacer(1, 6), tabel(HR, [CW * 0.27, CW * 0.07, CW * 0.11], kanan=(2,)), Spacer(1, 6),
-          tabel(PR, [CW * 0.2, CW * 0.08, CW * 0.06, CW * 0.11], kanan=(3,)), Spacer(1, 3), Paragraph('Status hutang & piutang diambil dari Jeda Owner. Bila sebenarnya sudah dibayar, ubah statusnya supaya kas & laporan akurat.', NOTE)]
+          tabel(PR, [CW * 0.2, CW * 0.08, CW * 0.06, CW * 0.11], kanan=(3,)), Spacer(1, 3), Paragraph('Status piutang diambil dari Jeda Owner. Bila sebenarnya sudah dibayar, ubah statusnya supaya kas & laporan akurat.', NOTE)]
 t4 = Table([[[kast, Spacer(1, 6), Paragraph('Saldo kas = saldo sistem Jeda Report (saldo awal + semua arus kas tercatat), belum dicocokkan dengan saldo rekening/tunai aktual.' + catatan_prive, NOTE)], rightK]],
            colWidths=[CW * 0.52, CW * 0.48])
 t4.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (0, 0), 12)]))
