@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Jeda Report</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-j-192.png">
+<link rel="apple-touch-icon" href="icon-j-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
@@ -249,9 +249,15 @@
   #printArea table{ width:100%; border-collapse:collapse; font-size:11px; }
   #printArea th, #printArea td{ border:1px solid #999; padding:5px 6px; text-align:left; }
   #printArea td.kosong{ width:110px; }
+  /* Layar opening: hilang sendiri lewat CSS, tidak menunggu script */
+  #opening{ position:fixed; inset:0; z-index:99999; background:#fff; display:flex; align-items:center; justify-content:center; pointer-events:none; animation:openingHilang .35s ease 1.3s forwards; }
+  #opening img{ width:min(62vw, 300px); height:auto; }
+  @keyframes openingHilang{ to{ opacity:0; visibility:hidden; } }
 </style>
 </head>
 <body data-layout="xl">
+<div id="opening" aria-hidden="true"><img src="logo-opening.png" alt=""></div>
+<script>try{ if(sessionStorage.getItem("jedaOpening")) document.getElementById("opening").remove(); sessionStorage.setItem("jedaOpening", "1"); }catch(e){}</script>
 
 <div id="rotate">
   <svg viewBox="0 0 64 64" fill="none" stroke="#627427" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="4"/><line x1="29" y1="44" x2="35" y2="44"/><path d="M50 30a18 18 0 0 1-8 15" /><polyline points="38 44 42 45 43 41"/></svg>
@@ -259,7 +265,7 @@
 </div>
 
 <header>
-  <div class="brand"><img src="logo.png" alt="Jeda"><span class="t">Report</span></div>
+  <div class="brand"><img src="logo-j.png" alt="Jeda"><span class="t">Jeda Report</span></div>
   <div class="filters">
     <div class="seg" id="fJenis"><button data-v="Owner" class="on">Report Owner</button><button data-v="Investor">Report Investor</button></div>
     <select id="fKaryawan" title="Nama Karyawan"></select>
@@ -528,7 +534,7 @@
 <div id="kartuWA"></div>
 <div id="printArea"></div>
 <script>
-const APP_VERSION = "2026-12-06-hutang-v3.1";
+const APP_VERSION = "2026-12-26-logo-baru-v3.2";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys_3TssKzKvycmsQqI8MHg12aqUnFUpuTl8ZACXAyUrK5mnWNsaC1bmbMd1Tt8GhTl/exec";
 
 // =====================================================================
@@ -2300,7 +2306,7 @@ $("tmKartu").addEventListener("click", async () => {
   };
   const penutup = k.total >= h.target2 ? "Luar biasa, semua bonus sudah dapat! 🙏" : k.total >= h.target1 ? "Bonus pertama aman. Gas terus ke 2.000! 💪" : "Semangat! 💪";
   $("kartuWA").innerHTML = `<div style="background:#627427; color:#fff; height:90px; display:flex; align-items:center; gap:18px; padding:0 32px">
-      <img src="logo.png" style="height:54px"><div><div style="font-family:Poppins; font-size:26px; font-weight:600">Laporan Mingguan</div><div style="font-size:15px; opacity:.9">Minggu ke-${h.ke} · ${tglPanjangWA(h.m.s)} – ${tglPanjangWA(h.m.e)}</div></div>
+      <img src="logo-j.png" style="height:54px"><div><div style="font-family:Poppins; font-size:26px; font-weight:600">Laporan Mingguan</div><div style="font-size:15px; opacity:.9">Minggu ke-${h.ke} · ${tglPanjangWA(h.m.s)} – ${tglPanjangWA(h.m.e)}</div></div>
       <div style="margin-left:auto; background:#fff; color:${warnaStatus2}; font-weight:700; border-radius:20px; padding:8px 18px; font-size:17px">${labelStatus}</div></div>
     <div style="padding:16px 32px">
       <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:10px"><div style="font-family:Poppins; font-size:30px; font-weight:600">${esc(h.rider)}</div><div style="font-size:16px; color:#6B7280">Target per hari dihitung mulai hari ini</div></div>

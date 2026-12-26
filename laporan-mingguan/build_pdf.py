@@ -164,8 +164,8 @@ PW, PH = landscape(A4); M = 15 * mm; CW = PW - 2 * M
 def header(c, doc):
     c.saveState()
     c.setFillColor(HIJAU); c.rect(0, PH - 15 * mm, PW, 15 * mm, stroke=0, fill=1)
-    c.drawImage(logo, M, PH - 13 * mm, height=11 * mm, width=11 * mm * 204 / 160, mask='auto')
-    c.setFillColor(colors.white); c.setFont('FB', 12); c.drawString(M + 18 * mm, PH - 9.3 * mm, 'Laporan Mingguan Jeda.co')
+    c.drawImage(logo, M, PH - 13 * mm, height=11 * mm, width=11 * mm * 247 / 256, mask='auto')
+    c.setFillColor(colors.white); c.setFont('FB', 12); c.drawString(M + 15 * mm, PH - 9.3 * mm, 'Laporan Mingguan Jeda.co')
     c.setFont('F', 10); c.drawRightString(PW - M, PH - 9.3 * mm, periode)
     c.setFillColor(ABU); c.setFont('F', 8.5)
     c.drawString(M, 8 * mm, f"Data: Google Sheet “Data Entry Jeda.co” (snapshot {tgl_panjang(hariIni)}) · logika hitung Jeda Report")

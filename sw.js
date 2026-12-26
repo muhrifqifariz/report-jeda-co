@@ -1,6 +1,6 @@
 // Jeda Report service worker: network-first, cache sbg cadangan offline.
-const CACHE_NAME = "jeda-report-v13";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png", "./icon-192.png", "./icon-512.png"];
+const CACHE_NAME = "jeda-report-v14";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./logo-j.png", "./logo-opening.png", "./icon-j-192.png", "./icon-opening-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
