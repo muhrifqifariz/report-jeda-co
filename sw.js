@@ -1,5 +1,5 @@
-const CACHE_NAME = "jeda-report-v17";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo-j.png", "./icon-j-192.png", "./icon-buka-512.png"];
+const CACHE_NAME = "jeda-report-v18";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-app-192.png", "./logo-j.png", "./icon-j-192.png", "./icon-buka-512.png"];
 
 // Pasang versi baru: semua file diambil langsung dari server, bukan simpanan browser.
 self.addEventListener("install", (event) => {
