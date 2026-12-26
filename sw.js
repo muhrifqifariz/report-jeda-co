@@ -1,5 +1,5 @@
-const CACHE_NAME = "jeda-report-v16";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./logo-j.png", "./logo-buka.png", "./icon-j-192.png", "./icon-buka-512.png"];
+const CACHE_NAME = "jeda-report-v17";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./logo-j.png", "./icon-j-192.png", "./icon-buka-512.png"];
 
 // Pasang versi baru: semua file diambil langsung dari server, bukan simpanan browser.
 self.addEventListener("install", (event) => {
@@ -10,9 +10,10 @@ self.addEventListener("install", (event) => {
   );
 });
 self.addEventListener("activate", (event) => {
+  // Simpanan milik aplikasi Jeda lain (alamat github.io yang sama) jangan ikut dihapus.
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("jeda-report-") && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,6 +35,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: milikApp }).then((r) => r || (req.mode === "navigate" ? caches.match("./index.html") : Response.error())))
+      .catch(() => caches.open(CACHE_NAME).then((c) => c.match(req, { ignoreSearch: milikApp })).then((r) => r || (req.mode === "navigate" ? caches.open(CACHE_NAME).then((c) => c.match("./index.html")) : Response.error())))
   );
 });
