@@ -1,6 +1,7 @@
 # Bangun PDF Laporan Mingguan Jeda.co dari weekly.json
 import sys, os, datetime as dt
 from metrics import *
+from teks_wa import titip, teks_owner
 import charts as C
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
@@ -50,7 +51,7 @@ def chg(a, b, naik_baik=True, satuan='%'):
     warna = '#627427' if (c >= 0) == naik_baik else '#C2410C'
     if abs(c) < 0.5: warna = '#6B7280'
     panah = '▲' if c > 0 else ('▼' if c < 0 else '■')
-    return f'<font color="{warna}"><font name="DJ" size="7">{panah}</font> {angka(abs(c), 0)}%</font>'
+    return f'<font color="{warna}"><font name="DJ" size="7">{panah}</font> {"&gt;999" if abs(c) > 999 else angka(abs(c), 0)}%</font>'
 
 def tabel(data, widths, header=True, kanan=(), zebra=True, extra=None, fs=10):
     rows = []
@@ -173,7 +174,7 @@ def header(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate(out, pagesize=landscape(A4), leftMargin=M, rightMargin=M, topMargin=21 * mm, bottomMargin=14 * mm,
-                      title=f"Laporan Mingguan Jeda.co {w['s']} s.d. {w['e']}", author='Claude untuk Jeda.co')
+                      title=f"Laporan Mingguan Jeda.co {w['s']} s.d. {w['e']}", author='Claude untuk Jeda.co', keywords=titip(teks_owner(d)))
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(M, 14 * mm, CW, PH - 35 * mm, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=header)])
 st = []
 
@@ -346,7 +347,7 @@ for n in ['Rifqi', 'Rana']:
 tot = ['<b>Total</b>'] + [f"<b>{angka(sum(RN[n]['per'][x] for n in riders) + sum(d['owner'].get(o, {}).get(x, {}).get('cup', 0) + d['owner'].get(o, {}).get(x, {}).get('cookies', 0) for o in ['Rifqi', 'Rana']))}</b>" for x in hari_w]
 tot += [f"<b>{angka(sum(RN[n]['cup'] for n in riders) + sum(OW[o]['cup'] for o in OW))}</b>", '', '', '', f"<b>{rp(sum(RN[n]['penjualan'] for n in riders) + sum(OW[o]['nilai'] for o in OW))}</b>", '', '', '']
 KR2.append(tot); ext.append(('BACKGROUND', (0, len(KR2) - 1), (-1, len(KR2) - 1), H3))
-cw = [CW * 0.115] + [CW * 0.047] * 7 + [CW * 0.066, CW * 0.08, CW * 0.06, CW * 0.06, CW * 0.09, CW * 0.05, CW * 0.05, CW * 0.08]
+cw = [CW * 0.11] + [CW * 0.05] * 7 + [CW * 0.066, CW * 0.08, CW * 0.06, CW * 0.06, CW * 0.09, CW * 0.05, CW * 0.05, CW * 0.08]
 st.append(tabel(KR2, cw, kanan=tuple(range(1, 16)), extra=ext))
 st.append(Spacer(1, 3))
 st.append(Paragraph("“–” merah = tidak ada setoran dan tidak ada catatan absensi; “libur” = tercatat libur/sakit di Absensi. Selisih setor dari Cek Setoran Jeda Admin (+ lebih setor, − kurang setor). Gratis owner = produk gratis/tester dari Jeda Owner (masuk biaya marketing).", NOTE))
@@ -397,4 +398,5 @@ met = [
 for x in met: st.append(Paragraph(x, BUL, bulletText='•'))
 
 doc.build(st)
+open(os.path.splitext(out)[0] + '.txt', 'w').write(teks_owner(d))
 print('PDF', out)

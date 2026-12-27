@@ -234,6 +234,7 @@
   /* ---------- Cetak (A4 landscape) ---------- */
   @page{ size:A4 landscape; margin:10mm; }
   #printArea{ display:none; }
+  body.bagikan #rotate{ display:none !important; }
   @media print{
     html{ font-size:13px !important; }
     header .filters, header .hdr-act, nav#side, #drawer, #scrim, #modal, footer .noprint, .tools, .warnbar a, .toolbar, .opbar, .subtabs{ display:none !important; }
@@ -291,6 +292,7 @@
     <button class="ibtn" id="btnZoom" title="Ukuran tampilan (zoom)">Aa</button>
     <button class="ibtn" id="btnReload" title="Muat ulang data">⟳</button>
     <button class="ibtn" id="btnAsumsi" title="Asumsi perhitungan">ⓘ</button>
+    <button class="ibtn" id="btnBagikan" title="Bagikan PDF laporan ke WhatsApp">Bagikan</button>
     <button class="ibtn" id="btnPrint" title="Cetak / Simpan PDF">⎙</button>
     <button class="ibtn" id="btnInvestorView" title="Versi Investor" style="display:none">👁</button>
     <button class="ibtn" id="btnGear" title="Pengaturan">⚙</button>
@@ -546,7 +548,7 @@
 <div id="kartuWA"></div>
 <div id="printArea"></div>
 <script>
-const APP_VERSION = "2026-12-26-opening-v3.6";
+const APP_VERSION = "2026-12-27-bagikan-v3.7";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys_3TssKzKvycmsQqI8MHg12aqUnFUpuTl8ZACXAyUrK5mnWNsaC1bmbMd1Tt8GhTl/exec";
 
 // =====================================================================
@@ -2523,6 +2525,60 @@ async function setelahSimpan(pesan){
 // Orientasi, PWA & init
 // =====================================================================
 (async function kunciLandscape(){ try{ if(screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); }catch(e){} })();
+// ---------- Bagikan PDF laporan + teks ke WhatsApp ----------
+// PDF laporan mingguan membawa teks WhatsApp di dalamnya (Keywords "JEDAWA:<base64>").
+// PDF masuk lewat menu share HP (share_target, disimpan sementara oleh sw.js) atau dipilih manual.
+const CACHE_BAGIKAN = "jeda-bagikan", KUNCI_BAGIKAN = "./pdf-bagikan";
+let fileBagikan = null;
+async function bacaTeksPdf(file){
+  const t = new TextDecoder("latin1").decode(await file.arrayBuffer());
+  const m = t.match(/JEDAWA:((?:[A-Za-z0-9+\/=]|\\\r?\n)+)/);
+  if(!m) return "";
+  try{ return new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/[^A-Za-z0-9+\/=]/g, "")), c => c.charCodeAt(0))); }catch(e){ return ""; }
+}
+function hapusTitipan(){
+  if("caches" in window) caches.delete(CACHE_BAGIKAN).catch(() => {});
+  if(/[?&]bagikan=/.test(location.search)) history.replaceState(null, "", location.pathname);
+}
+function bukaBagikan(){
+  document.body.classList.add("bagikan");
+  bukaModal("Bagikan laporan", `<div style="max-width:32rem">
+    <input type="file" id="bgFile" accept="application/pdf" style="display:none">
+    <button class="btn" id="bgPilih">Pilih PDF laporan</button>
+    <p class="note" id="bgNama" style="overflow-wrap:anywhere">Belum ada PDF.</p>
+    <textarea class="inp" id="bgTeks" rows="12" style="width:100%; height:auto; font-family:inherit; line-height:1.45" placeholder="Teks WhatsApp muncul di sini setelah PDF dipilih"></textarea>
+    <div style="display:flex; gap:0.5rem; margin-top:0.6rem; flex-wrap:wrap"><button class="btn pri" id="bgKirim" disabled>Bagikan PDF + teks</button><button class="btn" id="bgSalin">Salin teks</button></div>
+    <p class="note" id="bgMsg"></p></div>`, true);
+  modalBatal = () => { document.body.classList.remove("bagikan"); fileBagikan = null; hapusTitipan(); };
+  $("bgPilih").addEventListener("click", () => $("bgFile").click());
+  $("bgFile").addEventListener("change", e => { if(e.target.files[0]) pakaiPdf(e.target.files[0]); });
+  $("bgSalin").addEventListener("click", async () => { $("bgMsg").textContent = await salinTeks($("bgTeks").value) ? "Teks tersalin." : "Gagal menyalin teks."; });
+  $("bgKirim").addEventListener("click", async () => {
+    const text = $("bgTeks").value.trim(), data = { files: [fileBagikan] };
+    if(text) data.text = text;
+    if(!navigator.canShare || !navigator.canShare(data)){ $("bgMsg").textContent = "HP atau browser ini belum mendukung. Pakai Chrome di Android."; return; }
+    // Teks juga disalin, jadi kalau WhatsApp tidak mengisi caption tinggal tempel.
+    if(text && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    try{ await navigator.share(data); if($("bgMsg")) $("bgMsg").textContent = "Kalau teks belum terisi di WhatsApp, tempel di kolom caption. Teksnya sudah disalin."; }
+    catch(e){ if(e.name !== "AbortError" && $("bgMsg")) $("bgMsg").textContent = "Gagal membagikan: " + e.message; }
+  });
+}
+async function pakaiPdf(file){
+  fileBagikan = file;
+  const teks = await bacaTeksPdf(file);
+  if(!$("bgTeks")) return;
+  $("bgNama").textContent = file.name; $("bgTeks").value = teks; $("bgKirim").disabled = false;
+  $("bgMsg").textContent = teks ? "" : "PDF ini tidak membawa teks. Tulis sendiri di atas kalau perlu.";
+}
+$("btnBagikan").addEventListener("click", bukaBagikan);
+(async function terimaBagikan(){
+  if(!/[?&]bagikan=/.test(location.search) || !("caches" in window)) return;
+  bukaBagikan();
+  const res = await caches.open(CACHE_BAGIKAN).then(c => c.match(KUNCI_BAGIKAN)).catch(() => null);
+  if(!res) return;
+  const nama = decodeURIComponent(res.headers.get("X-Nama") || "Laporan.pdf");
+  await pakaiPdf(new File([await res.blob()], nama, { type: "application/pdf" }));
+})();
 // ---------- Update otomatis (sama di semua aplikasi Jeda) ----------
 // Cek versi baru saat app dibuka, saat kembali dari background, dan tiap 10 menit.
 // Kalau sedang ada isian yang diketik, app TIDAK dimuat ulang sendiri: muncul tombol "Perbarui".
