@@ -238,6 +238,15 @@
   #btnBagikan{ white-space:nowrap; font-size:0.8rem; font-weight:600; }
   #lrToast{ position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:99998; background:#1F2A1A; color:#fff; padding:0.65rem 1rem; border-radius:0.6rem; font-size:0.85rem; max-width:88vw; display:none; }
   #lrToast.on{ display:block; }
+  #shW{ display:flex; flex-direction:column; gap:0.6rem; }
+  #shW .shv{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+  #shW .shv button{ text-align:left; padding:0.6rem 0.75rem; border:1px solid var(--garis); border-radius:0.6rem; background:#fff; font:inherit; color:#1F2A1A; cursor:pointer; min-height:3rem; }
+  #shW .shv button b{ display:block; font-size:0.9rem; } #shW .shv button span{ font-size:0.75rem; color:#6B7280; }
+  #shW .shv button.on{ border-color:#627427; background:#E8EDD9; box-shadow:inset 0 0 0 1px #627427; }
+  #shLihat{ display:flex; gap:0.5rem; overflow-x:auto; min-height:7.2rem; background:#F7F8F3; border-radius:0.6rem; padding:0.5rem; }
+  #shLihat a{ flex:none; } #shLihat img{ height:6.2rem; display:block; border:1px solid var(--garis); border-radius:0.25rem; }
+  #shW .shb{ display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; } #shW .shb .btn{ padding-left:0.3rem; padding-right:0.3rem; white-space:nowrap; }
+  #shW .fl, #shW .note{ margin:0; }
   @media print{
     html{ font-size:13px !important; }
     header .filters, header .hdr-act, nav#side, #drawer, #scrim, #modal, footer .noprint, .tools, .warnbar a, .toolbar, .opbar, .subtabs{ display:none !important; }
@@ -296,7 +305,7 @@
     <button class="ibtn" id="btnZoom" title="Ukuran tampilan (zoom)">Aa</button>
     <button class="ibtn" id="btnReload" title="Muat ulang data">⟳</button>
     <button class="ibtn" id="btnAsumsi" title="Asumsi perhitungan">ⓘ</button>
-    <button class="ibtn" id="btnBagikan" title="Share laporan mingguan rider (PDF + teks) ke WhatsApp">Share WhatsApp</button>
+    <button class="ibtn" id="btnBagikan" title="Share laporan mingguan ke WhatsApp, versi rider atau owner">Share WhatsApp</button>
     <button class="ibtn" id="btnPrint" title="Cetak / Simpan PDF">⎙</button>
     <button class="ibtn" id="btnInvestorView" title="Versi Investor" style="display:none">👁</button>
     <button class="ibtn" id="btnGear" title="Pengaturan">⚙</button>
@@ -502,10 +511,10 @@
         <button class="btn" id="tmSalinSemua">Salin Semua (grup)</button>
       </div>
       <div class="card" style="margin-bottom:0.9rem">
-        <h3><span>Laporan mingguan rider <span class="sub">PDF 3 halaman + teks WhatsApp, hanya cup</span></span></h3>
+        <h3><span>Laporan mingguan <span class="sub">versi rider (hanya cup) atau owner (dengan uang)</span></span></h3>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center">
           <select class="inp" id="lrPekan" title="Pekan" style="max-width:15rem"></select>
-          <button class="btn pri" id="lrShare">Share WhatsApp</button><button class="btn" id="lrLihat">Unduh PDF</button><button class="btn" id="lrPdfLain">Bagikan PDF lain</button>
+          <button class="btn pri" id="lrShare">Share WhatsApp</button><button class="btn" id="lrPdfLain">Bagikan PDF lain</button>
         </div>
       </div>
       <div class="kpis k4" id="kpiTarget"></div>
@@ -559,7 +568,7 @@
 <div id="kartuWA"></div>
 <div id="printArea"></div>
 <script>
-const APP_VERSION = "2026-12-27-share-rider-v3.8";
+const APP_VERSION = "2026-12-27-share-owner-v3.9";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys_3TssKzKvycmsQqI8MHg12aqUnFUpuTl8ZACXAyUrK5mnWNsaC1bmbMd1Tt8GhTl/exec";
 
 // =====================================================================
@@ -2590,7 +2599,7 @@ async function pakaiPdf(file){
   const nama = decodeURIComponent(res.headers.get("X-Nama") || "Laporan.pdf");
   await pakaiPdf(new File([await res.blob()], nama, { type: "application/pdf" }));
 })();
-// ---------- Laporan mingguan rider: PDF 3 halaman + teks WhatsApp, sekali klik (hanya cup, tanpa nominal uang) ----------
+// ---------- Laporan mingguan rider: 3 halaman + teks WhatsApp (hanya cup, tanpa nominal uang) ----------
 // Datanya dari getTargetMingguan. PDF digambar di HP (canvas -> JPEG -> PDF), jadi tidak ada file laporan yang disimpan di repo.
 const LR_BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"], LR_HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 const LR_BLNP = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
@@ -2634,7 +2643,7 @@ function lrTeks(d, o){
   const h = d.w.hari;
   return ["*Laporan Mingguan Tim Jeda.co*", `${lrHari(h[0])} ${lrPendek(h[0])} - ${lrHari(h[6])} ${lrPendek(h[6])} ${h[6].slice(0, 4)}`, "",
     `*Total tim:* ${lrN(o.A)} cup${o.ubah ? ` (${o.ubah})` : ""}`, `*Hari paling ramai:* ${lrHari(h[o.top])} ${lrPendek(h[o.top])}, ${lrN(o.a[o.top])} cup`, "", "*Cup per rider*",
-    ...o.urut.map(r => `${r.n} ${lrN(r.V)} cup (${r.hari} hari jualan)`), "", "Rincian per hari dan 8 pekan terakhir ada di PDF. Terima kasih, semangat untuk pekan ini."].join("\n");
+    ...o.urut.map(r => `${r.n} ${lrN(r.V)} cup (${r.hari} hari jualan)`), "", "Rincian per hari dan 8 pekan terakhir ada di laporan terlampir. Terima kasih, semangat untuk pekan ini."].join("\n");
 }
 
 const LRC = { hijau: "#627427", tua: "#3F4D17", h2: "#A9B97A", h3: "#E8EDD9", bg: "#F7F8F3", garis: "#E5E7EB", abu: "#6B7280", teks: "#1F2A1A", merah: "#C2410C" };
@@ -2711,16 +2720,21 @@ function lrHalaman(d, o, logo){
 
   // 3. Progres target
   g = baru(`Progres target ${LR_BLNP[+d.kini.slice(5, 7) - 1]} ${d.kini.slice(0, 4)}`, `Target harian = sisa cup ÷ sisa hari kerja mulai hari ini (${lrPendek(d.kini)}) sampai akhir periode.`);
+  lrTarget(g, d, 94);
+  return hal.map(z => z.cv);
+}
+// Tabel + grafik target bulan berjalan, dipakai versi rider & owner.
+function lrTarget(g, d, y){
+  const M = 42;
   const ph = v => v === 0 ? "tercapai" : v === null ? "–" : lrN(v);
-  y = g.tabel(94, [{ l: "Rider", w: 14 }, { l: "Cup", l2: "terkumpul", w: 11 }, { l: "Rata² per", l2: "hari jualan", w: 12 }, { l: "Sisa hari", l2: "kerja", w: 10 }, { l: "Target/hari", l2: "ke 1.000", w: 12 }, { l: "Target/hari", l2: "ke 2.000", w: 12 }, { l: "Proyeksi", l2: "akhir bulan", w: 12 }, { l: "Prediksi", w: 14 }],
+  y = g.tabel(y, [{ l: "Rider", w: 14 }, { l: "Cup", l2: "terkumpul", w: 11 }, { l: "Rata² per", l2: "hari jualan", w: 12 }, { l: "Sisa hari", l2: "kerja", w: 10 }, { l: "Target/hari", l2: "ke 1.000", w: 12 }, { l: "Target/hari", l2: "ke 2.000", w: 12 }, { l: "Proyeksi", l2: "akhir bulan", w: 12 }, { l: "Prediksi", w: 14 }],
     d.target.map(r => { const q = r.proyeksi; return [r.nama, lrN(r.total), lrN(r.rata, 1), r.sisa, ph(r.ph1), ph(r.ph2), lrN(q), (a, b) => g.t(q >= 2000 ? "Tembus 2.000" : q >= 1000 ? "Tembus 1.000" : q >= 800 ? "Perlu dikejar" : "Belum tercapai", a, b, { a: "right", c: q >= 1000 ? LRC.hijau : LRC.merah, w: 600 })]; }), { tebal: [4] });
-  const gy = y + 34, gs = v => 130 + v / 2150 * 650, gr = Math.min(44, (520 - gy) / Math.max(1, d.target.length));
+  const gy = y + 34, gs = v => 130 + v / 2150 * 650, gr = Math.min(44, (526 - gy) / Math.max(1, d.target.length));
   [0, 500, 1500].forEach(v => { g.garis(gs(v), gy, gs(v), gy + gr * d.target.length, LRC.garis); g.t(lrN(v), gs(v), gy + gr * d.target.length + 13, { a: "center", s: 9, c: LRC.abu }); });
   d.target.forEach((r, i) => { const yy = gy + i * gr + gr * 0.2, t = gr * 0.6, z = Math.min(2150, r.proyeksi); g.t(r.nama, 122, yy + t / 2 + 3.5, { a: "right" }); g.kotak(gs(0), yy, gs(2000) - gs(0), t, "#F3F4F6"); g.kotak(gs(0), yy, gs(z) - gs(0), t, "#CFDAAE"); g.kotak(gs(0), yy, gs(Math.min(2150, r.total)) - gs(0), t, LRC.hijau); });
   [1000, 2000].forEach(v => { g.garis(gs(v), gy - 4, gs(v), gy + gr * d.target.length, LRC.merah, 1.2, [4, 3]); g.t(lrN(v) + " cup", gs(v), gy - 9, { a: "center", s: 9, c: LRC.merah, w: 600 }); });
   d.target.forEach((r, i) => { const s = `sekarang ${lrN(r.total)} · proyeksi ${lrN(r.proyeksi)}`, yy = gy + i * gr + gr / 2; let px = gs(Math.min(2150, Math.max(r.proyeksi, r.total))) + 6; g.x.font = "400 9px Inter"; const l = g.x.measureText(s).width; if(px + l > 798) px = 798 - l; g.kotak(px - 2, yy - 7, l + 4, 14, "#fff"); g.t(s, px, yy + 3.2, { s: 9 }); });
   g.t("Hijau tua = sudah terkumpul, hijau muda = proyeksi. Proyeksi = cup terkumpul + rata-rata cup per hari jualan × sisa hari kerja.", M, gy + gr * d.target.length + 32, { s: 8.5, c: LRC.abu });
-  return hal.map(z => z.cv);
 }
 function lrRingkasan(d, o){
   const h = d.w.hari, sepi = o.a.indexOf(Math.min(...o.a)), t = o.urut[0], R = [];
@@ -2732,13 +2746,14 @@ function lrRingkasan(d, o){
   return R;
 }
 // PDF sederhana: tiap halaman A4 landscape berisi satu gambar JPEG.
-async function lrPdf(kanvas, judul){
+const lrJpg = c => new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+async function lrPdf(kanvas, jpgs, judul){
   const enc = new TextEncoder(), bagian = [], xref = []; let pos = 0;
   const tulis = b => { const u = typeof b === "string" ? enc.encode(b) : b; bagian.push(u); pos += u.length; }, obj = (i, s) => { xref[i] = pos; tulis(`${i} 0 obj\n${s}\nendobj\n`); };
   tulis("%PDF-1.4\n"); const n = kanvas.length;
   obj(1, "<</Type/Catalog/Pages 2 0 R>>"); obj(2, `<</Type/Pages/Count ${n}/Kids[${kanvas.map((_, i) => 4 + i * 3 + " 0 R").join(" ")}]>>`); obj(3, `<</Title(${judul.replace(/[()\\]/g, "")})/Author(Jeda.co)>>`);
   for(let i = 0; i < n; i++){
-    const c = kanvas[i], jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/jpeg", 0.92))).arrayBuffer()), a = 4 + i * 3, isi = "q 842 0 0 595 0 0 cm /G Do Q";
+    const c = kanvas[i], jpg = new Uint8Array(await jpgs[i].arrayBuffer()), a = 4 + i * 3, isi = "q 842 0 0 595 0 0 cm /G Do Q";
     obj(a, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</G ${a + 2} 0 R>>>>/Contents ${a + 1} 0 R>>`); obj(a + 1, `<</Length ${isi.length}>>\nstream\n${isi}\nendstream`);
     xref[a + 2] = pos; tulis(`${a + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); tulis(jpg); tulis("\nendstream\nendobj\n");
   }
@@ -2746,46 +2761,262 @@ async function lrPdf(kanvas, judul){
   tulis(`xref\n0 ${jml}\n0000000000 65535 f \n` + Array.from({ length: jml - 1 }, (_, i) => String(xref[i + 1]).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<</Size ${jml}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${mulai}\n%%EOF\n`);
   return new Blob(bagian, { type: "application/pdf" });
 }
-function siapkanRider(akhir, segar){
-  if(!segar && LR[akhir] && LR[akhir].hari === lrHariIni() && Date.now() - LR[akhir].jam < 15 * 6e4) return Promise.resolve(LR[akhir]);
-  if(lrTunggu[akhir]) return lrTunggu[akhir];
-  return lrTunggu[akhir] = (async () => {
-    const d = await lrData(akhir, segar), o = lrOlah(d);
-    if(!o.A) throw new Error("Belum ada penjualan rider di pekan ini.");
+// ---------- Laporan mingguan versi OWNER (ada nominal uang) ----------
+// Angkanya dari action getLaporanMingguan di Kode.gs, cup & target dari lrData (sama dengan versi rider).
+const loRp = (v, tanda) => { v = Math.round(v || 0); return (v < 0 ? "−" : tanda && v > 0 ? "+" : "") + "Rp" + lrN(Math.abs(v)); };
+const loJt = v => (v < 0 ? "−" : "") + lrN(Math.abs(v || 0) / 1e6, 1) + " jt", loPj = w => lrPendek(w.s) + "–" + lrPendek(w.e);
+const loQty = (v, s) => (v < 0 ? "−" : "") + lrN(Math.abs(v), Math.abs(v) < 1 && v ? 1 : 0) + " " + s, loBln = b => LR_BLNP[+b.slice(5, 7) - 1] + " " + b.slice(0, 4);
+const loSaldo = "Saldo kas = saldo di sistem, belum dicocokkan dengan uang di rekening/tunai.";
+
+function loOlah(m, d){
+  const W = m.weeks, L = (w, k) => w.lr[k] || 0;
+  W.forEach((w, i) => {
+    w.pk = L(w, "Penjualan Kotor"); w.diskon = L(w, "Diskon"); w.pb = w.pk - w.diskon;
+    w.hppB = L(w, "HPP Bahan"); w.hppK = L(w, "HPP Packaging"); w.hppP = L(w, "HPP Pecah/Rusak"); w.hpp = w.hppB + w.hppK + w.hppP; w.lk = w.pb - w.hpp;
+    w.ox = {}; Object.keys(w.lr).filter(k => k.indexOf("OPEX") === 0).forEach(k => { w.ox[k.replace("OPEX - ", "")] = w.lr[k]; }); w.opex = lrJml(Object.values(w.ox));
+    w.dep = L(w, "Penyusutan"); w.habis = L(w, "Bahan Habis Pakai"); w.opn = L(w, "Selisih Persediaan (Opname)"); w.nonop = L(w, "Non-operasional"); w.lain = L(w, "Pendapatan Lain");
+    w.lb = w.lk - w.opex - w.dep + w.opn - w.habis - w.nonop + w.lain;
+    const k = Object.values(w.kas); w.masuk = lrJml(k.filter(v => v > 0)); w.keluar = -lrJml(k.filter(v => v < 0)); w.net = w.masuk - w.keluar;
+    w.sAwal = m.saldoAwalMinggu[i]; w.sAkhir = i < 7 ? m.saldoAwalMinggu[i + 1] : m.saldoAkhir; w.cupT = w.cup + w.cookies;
+  });
+  const w = W[7], p = W[6], W4 = W.slice(3, 7), h = d.w.hari, hp = d.p.hari, rata4 = f => lrJml(W4.map(f)) / 4;
+  const per = d.aktif.map(n => {
+    const v = d.cup(n, d.w), q = d.cup(n, d.p), st = m.setoran[n] || {}, pg = m.pecahGratis[n] || {}, cs = m.cekSetoran[n] || {}, ab = m.absensi[n] || {}, js = h.filter(t => st[t]);
+    return { n, v, V: lrJml(v), Q: lrJml(q), hari: js.length, jual: h.map(t => !!st[t]), izin: h.map(t => ab[t] || ""), kosong: h.filter(t => !st[t] && !ab[t]), rp: lrJml(js.map(t => st[t].penjualan)),
+      gratis: lrJml(h.map(t => (pg[t] || {}).gratis || 0)), pecah: lrJml(h.map(t => (pg[t] || {}).pecah || 0)), selisih: lrJml(h.map(t => (cs[t] || {}).selisih || 0)), belumCek: js.filter(t => !cs[t]) };
+  });
+  const own = Object.keys(m.owner).map(n => { const o = m.owner[n], s = (H, f) => lrJml(H.map(t => o[t] ? f(o[t]) : 0)), c = x => x.cup + x.cookies;
+    return { n, v: h.map(t => o[t] ? c(o[t]) : 0), V: s(h, c), Q: s(hp, c), rp: s(h, x => x.nilai), gratis: s(h, x => x.gratis) }; }).filter(o => o.V || o.Q || o.rp || o.gratis);
+  const kritis = [], minus = [], pantau = [];
+  m.stok.forEach(r => { if(r.status === "Stok minus") minus.push(r); else if(r.sisaHari === null || r.sisaHari === undefined) return; else if(r.sisaHari < m.ambangStok.menipis) kritis.push(r); else if(r.sisaHari < 14) pantau.push(r); });
+  kritis.sort((a, b) => a.sisaHari - b.sisaHari); pantau.sort((a, b) => a.sisaHari - b.sisaHari); minus.sort((a, b) => a.bahan < b.bahan ? -1 : 1);
+  const bulat = Object.values(m.cek || {}).every(c => ["pk", "hpp", "opex", "kas"].every(k => Math.abs(c[k][0] - c[k][1]) < 1));
+  return { m, d, W, w, p, W4, h, rata4, per, own, kritis, minus, pantau, bulat, pj: h.map(t => m.harian[t].penjualan), pq: hp.map(t => m.harian[t].penjualan),
+    hutang: m.hutangTerbuka, tHutang: lrJml(m.hutangTerbuka.map(x => x.total)), piutang: m.piutang, tPiutang: lrJml(m.piutang.map(x => x.total)) };
+}
+const loUbah = (a, b) => { const c = lrPct(a, b); return c === null ? "" : Math.abs(c) < 0.5 ? "sama dengan pekan lalu" : `${c > 0 ? "naik" : "turun"} ${lrN(Math.abs(c))}% dari pekan lalu`; };
+function loTeks(o){
+  const { w, p, h, d } = o, k = s => s ? ` (${s})` : "", biasa = s => s.replace(/−/g, "-"), R = o.per.slice().sort((a, b) => b.V - a.V);
+  const t = ["*Laporan Mingguan Jeda.co (Owner)*", `${lrHari(h[0])} ${lrPendek(h[0])} - ${lrHari(h[6])} ${lrPendek(h[6])} ${h[6].slice(0, 4)}`, "",
+    `*Penjualan bersih:* ${loRp(w.pb)}${k(loUbah(w.pb, p.pb))}`, `*Laba bersih:* ${loRp(w.lb)} (pekan lalu ${loRp(p.lb)})`, `*Total cup:* ${lrN(w.cupT)}${k(loUbah(w.cupT, p.cupT))}`, `*Arus kas bersih:* ${loRp(w.net, true)}`,
+    "", "*Cup per rider*", ...R.map(r => `${r.n} ${lrN(r.V)}${r.hari < 7 ? ` (${r.hari} hari jualan)` : ""}`)];
+  const tb = d.target.filter(r => r.proyeksi >= 1000);
+  if(tb.length) t.push("", "*Target 1.000 cup:* " + tb.map(r => `${r.nama} ${r.total >= 1000 ? "sudah tembus" : "diproyeksikan tembus"} (${lrN(r.total)} cup)`).join(", "));
+  if(o.kritis.length || o.minus.length) t.push("");
+  if(o.kritis.length) t.push("*Stok perlu dibeli:* " + o.kritis.map(r => `${r.bahan} (sisa ${lrN(r.sisaHari, 1)} hari)`).join(", "));
+  if(o.minus.length) t.push("*Perlu stock opname:* " + o.minus.map(r => r.bahan).join(", "));
+  return biasa(t.concat("", "Detail lengkap ada di laporan terlampir.").join("\n"));
+}
+function loTemuan(o){
+  const { w, p, W, per, own, d } = o, T = [], S = [], c = lrPct(w.pb, p.pb), tgl = a => a.map(lrPendek).join(", ");
+  let turun = 0; for(let i = 7; i > 0 && W[i].pb < W[i - 1].pb; i--) turun++;
+  const pc = W.reduce((a, b) => b.pb > a.pb ? b : a);
+  T.push(`*Penjualan bersih ${loRp(w.pb)}*${c === null ? "" : `, ${c >= 0 ? "naik" : "turun"} ${lrN(Math.abs(c))}% dari pekan lalu (${loRp(p.pb)})`}. ` + (turun >= 2 ? `Sudah *${turun} pekan berturut-turut turun*. Pekan tertinggi: ${loPj(pc)} (${loRp(pc.pb)}).` : `Rata-rata 4 pekan sebelumnya ${loRp(o.rata4(x => x.pb))}.`));
+  const g = { "penjualan turun": w.pb - p.pb, "HPP naik": p.hpp - w.hpp }; Object.keys(Object.assign({}, w.ox, p.ox)).forEach(k => { g[k + " naik"] = (p.ox[k] || 0) - (w.ox[k] || 0); });
+  const berat = Object.entries(g).filter(x => x[1] < -1).sort((a, b) => a[1] - b[1]).slice(0, 2), tester = own.filter(x => x.gratis >= 20);
+  T.push(`*Laba bersih ${loRp(w.lb)}* (margin ${lrN(w.pb ? w.lb / w.pb * 100 : 0)}%), pekan lalu ${loRp(p.lb)}. Margin kotor ${lrN(w.pb ? w.lk / w.pb * 100 : 0)}%.` + (berat.length ? " Paling menekan laba: " + berat.map(x => `${x[0]} ${loRp(-x[1])}`).join("; ") + "." : "") + (tester.length ? " Produk gratis/tester owner: " + tester.map(x => `${x.n} ${lrN(x.gratis)}`).join(", ") + " produk." : ""));
+  const u = o.h.map((t, i) => [t, o.pj[i]]).sort((a, b) => a[1] - b[1]), akhirP = (o.pj[0] + o.pj[1]) / 2, kerja = lrJml(o.pj.slice(2)) / 5, hr = x => `${lrHari(x[0])} ${lrPendek(x[0])} (${loRp(x[1])})`;
+  T.push(`Terbaik *${hr(u[6])}*, terlemah *${hr(u[0])}*. Rata-rata Sabtu-Minggu ${loRp(akhirP)}/hari, Senin-Jumat ${loRp(kerja)}/hari.`);
+  const top = per.slice().sort((a, b) => b.V - a.V)[0], tr = per.filter(r => r.V < r.Q), ks = per.filter(r => r.kosong.length);
+  if(top) T.push(`Cup terbanyak: *${top.n}* (${lrN(top.V)}).` + (tr.length ? " Turun: " + tr.map(r => `${r.n} (${lrN(r.Q)} ke ${lrN(r.V)})`).join(", ") + "." : "") + (ks.length ? " Tanpa setoran dan tanpa catatan absensi: " + ks.map(r => `${r.n} ${tgl(r.kosong)}`).join("; ") + "." : ""));
+  const on = d.target.filter(r => r.proyeksi >= 1000), off = d.target.filter(r => r.proyeksi < 1000);
+  T.push(`Target ${LR_BLNP[+d.kini.slice(5, 7) - 1]}: ` + (on.length ? `*${on.map(r => r.nama).join(", ")}* diproyeksikan tembus 1.000 cup.` : "*belum ada rider* yang diproyeksikan tembus 1.000 cup."));
+  T.push(`Arus kas bersih *${loRp(w.net, true)}*, saldo kas sistem ${loRp(w.sAkhir)}. Hutang ${loRp(o.tHutang)} (${o.hutang.length} transaksi), piutang ${loRp(o.tPiutang)} (${o.piutang.length} transaksi).`);
+  if(o.kritis.length || o.minus.length) T.push(`Stok: *${o.kritis.length} bahan* sisa kurang dari ${o.m.ambangStok.menipis} hari${o.kritis.length ? ` (${o.kritis.map(r => r.bahan).join(", ")})` : ""}, *${o.minus.length} bahan* minus di sistem.`);
+  if(o.kritis.length) S.push(`Beli bahan yang hampir habis: ${o.kritis.map(r => r.bahan).join(", ")}.`);
+  if(kerja < akhirP * 0.6) S.push(`Hari kerja jauh lebih sepi dari akhir pekan (terlemah: ${u.slice(0, 3).map(x => lrHari(x[0])).join(", ")}). Coba satu perubahan khusus hari kerja, misalnya lokasi mangkal atau promo jam sepi, lalu bandingkan pekan depan.`);
+  if(ks.length) S.push("Catat hari kosong di Jeda Admin > HR > Kehadiran: " + ks.map(r => `${r.n} (${tgl(r.kosong)})`).join("; ") + ".");
+  const kj = off.filter(r => r.ph1 && r.ph1 <= 100);
+  if(kj.length) S.push("Kirim target harian ke rider yang masih bisa mengejar 1.000 cup: " + kj.map(r => `${r.nama} ${lrN(r.ph1)} cup/hari`).join(", ") + ".");
+  if(o.minus.length) S.push("Stock opname: " + o.minus.map(r => r.bahan).join(", ") + ".");
+  if(o.tPiutang) S.push(`Cek piutang ${loRp(o.tPiutang)} di Jeda Owner. Sudah dibayar: ubah statusnya. Belum: tagih.`);
+  const bc = per.filter(r => r.belumCek.length); if(bc.length) S.push("Setoran belum dicek di Jeda Admin: " + bc.map(r => `${r.n} (${tgl(r.belumCek)})`).join("; ") + ".");
+  return { T, S };
+}
+// Paragraf dengan *tebal*. o.ukur = hanya hitung tinggi.
+function loP(g, s, px, py, lebar, o){
+  const x = g.x, z = o.s, F = b => `${b ? 700 : 400} ${z}px Inter, system-ui, sans-serif`; let cx = px, tebal = false; x.font = F(false); const sp = x.measureText(" ").width;
+  s.split(" ").forEach(k => { const bagian = k.split("*"); let l = 0, b = tebal; bagian.forEach((q, i) => { if(i) b = !b; x.font = F(b); l += x.measureText(q).width; });
+    if(cx > px && cx + l > px + lebar){ cx = px; py += z * 1.4; }
+    bagian.forEach((q, i) => { if(i) tebal = !tebal; if(!q) return; x.font = F(tebal); if(!o.ukur) g.t(q, cx, py, { s: z, w: tebal ? 700 : 400, c: o.c }); x.font = F(tebal); cx += x.measureText(q).width; }); cx += sp; });
+  return py + z * 1.4;
+}
+function loDaftar(g, a, px, py, lebar, tinggi, nomor){
+  const gambar = (z, ukur) => { let y = py + z; a.forEach((s, i) => { if(!ukur) g.t(nomor ? i + 1 + "." : "•", px, y, { s: z, w: 600, c: LRC.tua }); y = loP(g, s, px + 13, y, lebar - 13, { s: z, ukur }) + 4; }); return y - z; };
+  const z = [12, 11.5, 11, 10.5, 10, 9.5, 9, 8.5, 8, 7.5].find(v => gambar(v, true) <= py + tinggi) || 7; return gambar(z);
+}
+// Tabel bebas posisi. kol {l, w, a}; baris = array sel (teks | {t,c,w,bg}) dengan .tebal untuk baris total.
+function loTabel(g, px, py, lebar, kol, baris, o){
+  o = o || {}; const rh = o.rh || 17, z = o.s || 9.5, tot = lrJml(kol.map(k => k.w)), pos = []; let q = px; kol.forEach(k => { const l = k.w / tot * lebar; pos.push([q, l]); q += l; });
+  const sel = (i, s, y, op) => { const [a, l] = pos[i], kn = kol[i].a !== "l" && i > 0; g.x.font = `${op.w} ${op.s}px Inter`; let t = String(s); while(t.length > 3 && g.x.measureText(t).width > l - 8) t = t.replace(/…$/, "").slice(0, -1) + "…"; g.t(t, kn ? a + l - 5 : a + 5, y, Object.assign({ a: kn ? "right" : "left" }, op)); };
+  const hh = kol.some(k => k.l2) ? 28 : 19; g.kotak(px, py, lebar, hh, LRC.hijau); kol.forEach((k, i) => { if(k.l2){ sel(i, k.l, py + 12, { w: 600, s: 9, c: "#fff" }); sel(i, k.l2, py + 23, { w: 600, s: 9, c: "#fff" }); } else sel(i, k.l, py + hh / 2 + 3.4, { w: 600, s: 9, c: "#fff" }); }); py += hh;
+  baris.forEach((r, j) => { if(r.tebal) g.kotak(px, py, lebar, rh, LRC.h3); else if(j % 2) g.kotak(px, py, lebar, rh, LRC.bg);
+    r.forEach((s, i) => { const v = s && typeof s === "object" ? s : { t: s }; if(v.bg) g.kotak(pos[i][0], py, pos[i][1], rh, v.bg); if(v.t === "" || v.t === undefined) return; sel(i, v.t, py + rh / 2 + z * 0.36, { w: v.w || (r.tebal ? 700 : 400), s: z, c: v.c }); });
+    g.garis(px, py + rh, px + lebar, py + rh, LRC.garis); py += rh; });
+  return py;
+}
+const loChg = (a, b, baik) => { const c = lrPct(a, b); if(c === null) return { t: a ? "baru" : "–", c: LRC.abu }; if(Math.abs(c) < 0.5) return { t: "sama", c: LRC.abu }; const n = b < 0 ? (a - b) / Math.abs(b) * 100 : c; return { t: `${n > 0 ? "▲" : "▼"} ${Math.abs(n) > 999 ? ">999" : lrN(Math.abs(n))}%`, c: (n > 0) === (baik !== false) ? LRC.hijau : LRC.merah }; };
+// Grafik per pekan: seri batang (berdampingan / bertumpuk) + garis opsional, nilai dalam juta.
+function loGrafik(g, px, py, lebar, tinggi, lab, seri, o){
+  o = o || {}; const n = lab.length, garis = o.garis, naik = o.tumpuk ? lab.map((_, i) => lrJml(seri.map(s => Math.max(0, s.v[i])))) : seri.flatMap(s => s.v), semua = naik.concat(garis ? garis.v : [], 0);
+  let mx = Math.max(...semua), mn = Math.min(...semua); mx += (mx - mn) * 0.1; if(mn < 0) mn -= (mx - mn) * 0.05; if(mx <= mn) mx = mn + 1;
+  const step = [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100].map(v => v * 1e6).find(v => (mx - mn) / v <= 6) || 2e8, x0 = px + 36, W = lebar - 36, Y = v => py + (mx - v) / (mx - mn) * tinggi, dx = W / n;
+  for(let v = Math.ceil(mn / step) * step; v <= mx; v += step){ g.garis(x0, Y(v), x0 + W, Y(v), v ? LRC.garis : "#9CA3AF"); g.t(lrN(v / 1e6, step < 1e6 ? (step < 5e5 ? 2 : 1) : 0).replace("-", "−") + " jt", x0 - 5, Y(v) + 3, { a: "right", s: 8, c: LRC.abu }); }
+  lab.forEach((l, i) => { const cx = x0 + dx * (i + 0.5); g.t(l, cx, py + tinggi + 12, { a: "center", s: 8.5, c: LRC.abu });
+    if(o.tumpuk){ let a = 0; seri.forEach(s => { const v = Math.max(0, s.v[i]); if(v) g.kotak(cx - dx * 0.31, Y(a + v), dx * 0.62, Y(a) - Y(a + v), s.w); a += v; }); if(o.atas) g.t(o.atas[i], cx, Y(a) - 3, { a: "center", s: 8.5, w: 600, c: LRC.tua }); }
+    else { const bw = dx * (seri.length > 1 ? 0.36 : 0.62); seri.forEach((s, k) => { const v = s.v[i], bx = cx - bw * seri.length / 2 + k * bw; g.kotak(bx, Math.min(Y(v), Y(0)), bw, Math.abs(Y(v) - Y(0)), s.akhir && i === n - 1 ? s.akhir : s.w); if(s.angka) g.t(lrN(v / 1e6, 1), bx + bw / 2, Y(v) - 3, { a: "center", s: 8.5, w: i === n - 1 || seri.length > 1 ? 600 : 400 }); }); } });
+  if(garis){ const c = g.x; c.strokeStyle = garis.w; c.lineWidth = 1.8; c.beginPath(); garis.v.forEach((v, i) => { const a = x0 + dx * (i + 0.5); i ? c.lineTo(a, Y(v)) : c.moveTo(a, Y(v)); }); c.stroke();
+    garis.v.forEach((v, i) => { const a = x0 + dx * (i + 0.5), s = lrN(v / 1e6, 1).replace("-", "−"); c.fillStyle = garis.w; c.beginPath(); c.arc(a, Y(v), 2.6, 0, 7); c.fill(); c.font = "600 8px Inter"; const l = c.measureText(s).width; g.kotak(a - l / 2 - 1.5, Y(v) - 14, l + 3, 10, "rgba(255,255,255,.88)"); g.t(s, a, Y(v) - 6, { a: "center", s: 8, w: 600, c: garis.w }); }); }
+  let lx = x0; seri.map(s => [s.n, s.akhir || s.w]).concat(garis ? [[garis.n, garis.w]] : []).forEach(([t, w], i, a) => { const ln = garis && i === a.length - 1; g.kotak(lx, py + tinggi + (ln ? 23 : 20), 9, ln ? 2.5 : 8, w); g.t(t, lx + 13, py + tinggi + 27, { s: 8.5 }); lx += 26 + g.x.measureText(t).width; });
+}
+function loHalaman(o, logo){
+  const { m, d, W, w, p, W4, h, rata4 } = o, M = 42, CW = 758, hal = [], lab = W.map(x => lrTgl(x.s)), hij = LRC.hijau;
+  const baru = (judul, sub) => { const g = lrKanvas(); hal.push(g); g.kotak(0, 0, 842, 42, hij); if(logo) g.x.drawImage(logo, M, 5, 31 * logo.width / logo.height, 31);
+    g.t("Laporan Mingguan Jeda.co (Owner)", M + 40, 26, { s: 12.5, w: 600, c: "#fff", f: "Poppins" }); g.t(`${lrPanjang(h[0])} – ${lrPanjang(h[6])}`, 800, 26, { a: "right", c: "#fff" });
+    g.t(`Data per ${lrPanjang(d.kini)} · khusus owner, jangan diteruskan ke rider`, M, 577, { s: 8.5, c: LRC.abu }); g.t("Halaman " + hal.length, 800, 577, { a: "right", s: 8.5, c: LRC.abu });
+    g.t(judul, M, 68, { s: 16, w: 700, c: LRC.tua, f: "Poppins" }); g.t(sub, M, 83, { c: LRC.abu, max: CW }); return g; };
+  const sub = (g, s, px, py) => g.t(s, px, py, { s: 12, w: 600, c: LRC.tua, f: "Poppins" }), T = a => { a.tebal = true; return a; }, mg = (a, b) => b ? lrN(a / b * 100) + "%" : "–", ket = (g, s, px, py, l) => g.p(s, px, py, l, { s: 8.5, c: LRC.abu });
+
+  // 1. Ringkasan
+  let g = baru("Ringkasan pekan ini", `Dibandingkan pekan lalu (${loPj(p)}).`), y;
+  const kp = [["Penjualan bersih", loJt(w.pb), loChg(w.pb, p.pb), "pekan lalu " + loJt(p.pb)], ["Laba kotor", loJt(w.lk), loChg(w.lk, p.lk), "margin " + mg(w.lk, w.pb)], ["Laba bersih", loJt(w.lb), loChg(w.lb, p.lb), "margin " + mg(w.lb, w.pb)], ["Arus kas bersih", loJt(w.net), null, "saldo akhir " + loJt(w.sAkhir)], ["Total cup", lrN(w.cupT), loChg(w.cupT, p.cupT), "pekan lalu " + lrN(p.cupT)], ["Stok perlu dicek", o.kritis.length + o.minus.length + " bahan", null, `${o.kritis.length} hampir habis, ${o.minus.length} minus`]];
+  kp.forEach((k, i) => { const l = CW / 6, a = M + i * l; g.kotak(a + (i ? 3 : 0), 94, l - (i ? 3 : 0), 58, LRC.bg); const t = a + (i ? 11 : 8); g.t(k[0], t, 108, { s: 9, c: LRC.abu }); g.t(k[1], t, 128, { s: 17, w: 700, c: LRC.tua, f: "Poppins" }); if(k[2]) g.t(k[2].t, a + l - 7, 108, { a: "right", s: 8.5, w: 600, c: k[2].c }); g.t(k[3], t, 144, { s: 8.8, max: l - 14 }); });
+  const ts = loTemuan(o); sub(g, "Temuan utama", M, 176); loDaftar(g, ts.T, M, 184, 418, 372); g.kotak(478, 160, 322, 402, LRC.h3); sub(g, "Saran tindakan", 490, 178); loDaftar(g, ts.S, 490, 186, 300, 368, true);
+
+  // 2. Penjualan
+  g = baru("Penjualan", "Tren 8 pekan (Sabtu–Jumat), penjualan per hari, dan menu terlaris. Grafik dalam juta rupiah, label pekan = tanggal Sabtu.");
+  sub(g, "Penjualan bersih & laba bersih per pekan", M, 106); loGrafik(g, M, 116, 430, 168, lab, [{ n: "Penjualan bersih", v: W.map(x => x.pb), w: LRC.h2, akhir: hij, angka: true }], { garis: { n: "Laba bersih", v: W.map(x => x.lb), w: LRC.merah } });
+  sub(g, "Penjualan per hari", M, 344); loGrafik(g, M, 354, 430, 168, h.map(t => lrHari(t).slice(0, 3) + " " + lrTgl(t)), [{ n: "Pekan lalu", v: o.pq, w: "#CFDAAE" }, { n: "Pekan ini", v: o.pj, w: hij, angka: true }]);
+  const mn = Object.entries(w.menu).filter(x => x[0] !== "Ongkir/Add-ons").sort((a, b) => b[1].qty - a[1].qty), ml = mn.slice(18), f = x => [x[0], lrN(x[1].qty), p.menu[x[0]] ? loChg(x[1].qty, p.menu[x[0]].qty) : { t: "baru", c: LRC.abu }, loRp(x[1].omzet), mg(x[1].omzet - x[1].hpp, x[1].omzet)];
+  const mb = mn.slice(0, 18).map(f); if(ml.length) mb.push([`Lainnya (${ml.length} menu)`, lrN(lrJml(ml.map(x => x[1].qty))), "", loRp(lrJml(ml.map(x => x[1].omzet))), ""]);
+  sub(g, "Menu pekan ini", 494, 106); y = loTabel(g, 494, 114, 306, [{ l: "Menu", w: 32 }, { l: "Qty", w: 11 }, { l: "Ubah", w: 17 }, { l: "Omzet", w: 24 }, { l: "Margin", w: 16 }], mb, { rh: 18 });
+  ket(g, `Ubah = qty dibanding pekan lalu. Margin = (omzet − HPP resep) ÷ omzet. Total ${lrN(w.cupT)} cup termasuk cookies dan penjualan owner.`, 494, y + 13, 306);
+
+  // 3. Laba rugi
+  g = baru("Laba Rugi", "Beban tetap bulanan (gaji dasar, gaji produksi, sewa, langganan, listrik, pulsa, penyusutan) dibagi rata per hari.");
+  const br = (l, fn, baik, tebal) => { const r = [(tebal ? "" : "   ") + l, loRp(fn(w)), loRp(fn(p)), loChg(fn(w), fn(p), baik), loRp(rata4(fn))]; r.tebal = !!tebal; return r; }, ps = (l, fn) => ["   " + l, mg(fn(w), w.pb), mg(fn(p), p.pb), "", mg(rata4(fn), rata4(x => x.pb))];
+  const W5 = W.slice(3), ks = [...new Set(W5.flatMap(x => Object.keys(x.ox)))].sort((a, b) => (w.ox[b] || 0) - (w.ox[a] || 0)).filter(k => W5.some(x => Math.abs(x.ox[k] || 0) >= 1)), kcl = ks.filter(k => W5.every(x => Math.abs(x.ox[k] || 0) < 60000)), bsr = ks.filter(k => kcl.indexOf(k) < 0);
+  const L = [br("Penjualan kotor", x => x.pk), br("Diskon", x => x.diskon, false), br("Penjualan bersih", x => x.pb, true, true), br("HPP bahan", x => x.hppB, false), br("HPP kemasan", x => x.hppK, false), br("HPP pecah/rusak", x => x.hppP, false), br("Laba kotor", x => x.lk, true, true), ps("Margin kotor", x => x.lk)];
+  bsr.forEach(k => L.push(br(k + (m.estimasi.indexOf("OPEX - " + k) >= 0 ? "*" : ""), x => x.ox[k] || 0, false))); if(kcl.length) L.push(br(`Lain-lain (${kcl.length} pos kecil)`, x => lrJml(kcl.map(k => x.ox[k] || 0)), false));
+  L.push(br("Total OPEX", x => x.opex, false, true), br("Penyusutan aset", x => x.dep, false), br("Bahan habis pakai", x => x.habis, false));
+  [["Selisih stock opname", "opn", true], ["Non-operasional", "nonop", false], ["Pendapatan lain", "lain", true]].forEach(([l, k, b]) => { if(W5.some(x => Math.abs(x[k]) > 1)) L.push(br(l, x => x[k], b)); });
+  L.push(br("Laba bersih", x => x.lb, true, true), ps("Margin bersih", x => x.lb));
+  const rh = Math.min(17, 446 / L.length); loTabel(g, M, 94, 448, [{ l: "", w: 33 }, { l: "Pekan ini", w: 18 }, { l: "Pekan lalu", w: 18 }, { l: "Ubah", w: 12 }, { l: "Rata² 4 pekan", w: 19 }], L, { rh, s: Math.min(9.5, rh * 0.6) });
+  sub(g, "Ke mana penjualan pergi (juta Rp)", 512, 106); loGrafik(g, 508, 122, 292, 190, W.map(x => lrTgl(x.s)), [{ n: "HPP", v: W.map(x => x.hpp), w: "#CFDAAE" }, { n: "OPEX & beban lain", v: W.map(x => x.pb - x.hpp - x.lb), w: "#9CA3AF" }, { n: "Laba bersih", v: W.map(x => x.lb), w: hij }], { tumpuk: true, atas: W.map(x => mg(x.lb, x.pb).replace("-", "−")) });
+  y = ket(g, "Angka di atas batang = margin laba bersih. Label = awal pekan (Sabtu).", 512, 358, 288) + 6; sub(g, "Catatan", 512, y + 10); y += 26;
+  if(m.estimasi.length) y = ket(g, `* Beban tetap ${LR_BLNP[+d.kini.slice(5, 7) - 1]} belum tercatat lengkap, jadi memakai angka bulan sebelumnya sebagai perkiraan.`, 512, y, 288) + 4;
+  if(m.menuTanpaResep.length) y = ket(g, `${m.menuTanpaResep.length} menu belum punya resep sehingga HPP-nya dihitung Rp0.`, 512, y, 288) + 4;
+  if(kcl.length) y = ket(g, "Lain-lain = " + kcl.join(", ") + ".", 512, y, 288) + 4;
+  ket(g, "Marketing/KOL = HPP produk gratis dari Jeda Owner + belanja promosi. Promo Gratis (Loyalty) = HPP cup gratis kartu stamp.", 512, y, 288);
+
+  // 4. Arus kas
+  g = baru("Arus Kas", "Uang yang benar-benar masuk/keluar di pekan itu. Hutang dihitung saat dibayar, penjualan owner dihitung saat sudah dibayar.");
+  const kk = [...new Set([w, p, ...W4].flatMap(x => Object.keys(x.kas)))].filter(k => [w, p, ...W4].some(x => Math.abs(x.kas[k] || 0) >= 1)).sort((a, b) => (w.kas[b] || 0) > 0 || (w.kas[a] || 0) > 0 ? (w.kas[b] || 0) - (w.kas[a] || 0) : (w.kas[a] || 0) - (w.kas[b] || 0));
+  const K = [T(["Saldo awal pekan", loRp(w.sAwal), loRp(p.sAwal), ""]), ...kk.map(k => ["   " + k.replace("Penjualan (setoran rider & owner lunas)", "Penjualan (rider + owner lunas)"), loRp(w.kas[k] || 0), loRp(p.kas[k] || 0), loRp(rata4(x => x.kas[k] || 0))]), T(["Arus kas bersih", loRp(w.net, true), loRp(p.net, true), loRp(rata4(x => x.net), true)]), T(["Saldo akhir pekan", loRp(w.sAkhir), loRp(p.sAkhir), ""])];
+  y = loTabel(g, M, 94, 420, [{ l: "", w: 40 }, { l: "Pekan ini", w: 20 }, { l: "Pekan lalu", w: 20 }, { l: "Rata² 4 pekan", w: 20 }], K, { rh: 18 }); y = ket(g, loSaldo, M, y + 13, 420) + 14;
+  sub(g, "Kas masuk, keluar, dan saldo per pekan (juta Rp)", M, y); loGrafik(g, M, y + 12, 420, Math.max(60, 522 - y), lab, [{ n: "Kas masuk", v: W.map(x => x.masuk), w: hij }, { n: "Kas keluar", v: W.map(x => -x.keluar), w: "#E5B8A5" }], { garis: { n: "Saldo akhir pekan", v: W.map(x => x.sAkhir), w: LRC.teks } });
+  const daftar = (a, n, bentuk, sisa) => { const b = a.length > n ? a.slice(0, n - 1) : a, z = b.map(bentuk); if(a.length > n) z.push(sisa(a.slice(n - 1))); return z; };
+  sub(g, "Hutang belum lunas", 482, 104); const hu = daftar(o.hutang, 9, x => [x.item, x.tanggal ? lrPendek(x.tanggal) : "–", loRp(x.total)], s => [`+${s.length} hutang lain`, "", loRp(lrJml(s.map(x => x.total)))]);
+  y = o.hutang.length ? loTabel(g, 482, 111, 318, [{ l: "Barang", w: 58 }, { l: "Tanggal", w: 17, a: "l" }, { l: "Nilai", w: 25 }], hu.concat([T(["Total", "", loRp(o.tHutang)])])) : ket(g, "Tidak ada.", 482, 124, 318);
+  const pc = {}; o.piutang.forEach(x => { const n = x.customer || "(tanpa nama)", c = pc[n] = pc[n] || { n, penjual: x.penjual, rp: 0, tgl: x.tanggal }; c.rp += x.total; if(x.tanggal < c.tgl) c.tgl = x.tanggal; }); const pl = Object.values(pc).sort((a, b) => a.tgl < b.tgl ? -1 : 1);
+  y += 24; sub(g, "Piutang belum dibayar customer", 482, y); const muat = Math.max(3, Math.floor((530 - y - 26) / 17) - 1);
+  y = pl.length ? loTabel(g, 482, y + 7, 318, [{ l: "Customer", w: 42 }, { l: "Penjual", w: 18, a: "l" }, { l: "Sejak", w: 15, a: "l" }, { l: "Nilai", w: 25 }], daftar(pl, muat, x => [x.n, x.penjual, lrPendek(x.tgl), loRp(x.rp)], s => [`+${s.length} customer lain`, "", "", loRp(lrJml(s.map(x => x.rp)))]).concat([T(["Total", "", "", loRp(o.tPiutang)])])) : ket(g, "Tidak ada.", 482, y + 18, 318);
+
+  // 5. Stok
+  g = baru("Stok yang perlu dicek", `Stok sistem per ${lrPanjang(m.hariIni)}. Sisa hari = stok ÷ rata-rata pemakaian 28 hari. Saran beli = kebutuhan 14 hari − stok.`);
+  const MB = "#FDECE4", KB = "#FEF3C7", bl = r => r.beliTerakhir ? lrPendek(r.beliTerakhir.tanggal) : "–", wr = (r, bg) => { r.forEach((s, i) => { r[i] = s && typeof s === "object" ? Object.assign(s, { bg }) : { t: s, bg, w: i ? 400 : 600 }; }); return r; };
+  const KS = [{ l: "Bahan", w: 21 }, { l: "Stok sistem", w: 13 }, { l: "Pakai / hari", w: 12 }, { l: "Sisa hari", w: 10 }, { l: "Kira-kira habis", w: 14 }, { l: "Beli terakhir", w: 12 }, { l: "Saran beli", w: 13 }, { l: "Status", w: 18 }], isiS = (r, st) => [r.bahan, loQty(r.sistem, r.satuan), loQty(r.rataHarian, r.satuan), lrN(r.sisaHari, 1), lrPendek(lrTambah(m.hariIni, Math.floor(r.sisaHari))), bl(r), loQty(Math.max(0, r.rataHarian * 14 - Math.max(0, r.sistem)), r.satuan), st];
+  const SB = o.kritis.map(r => wr(isiS(r, r.sisaHari < 3 ? "Segera beli" : "Beli pekan ini"), r.sisaHari < 3 ? MB : KB)).concat(o.minus.map(r => wr([r.bahan, { t: loQty(r.sistem, r.satuan), c: LRC.merah, w: 600 }, loQty(r.rataHarian, r.satuan), "–", "–", bl(r), "cek fisik dulu", "Minus di sistem"], MB)), daftar(o.pantau, Math.max(2, 17 - o.kritis.length - o.minus.length), r => isiS(r, "Pantau"), s => [`+${s.length} bahan lain (7–14 hari)`, "", "", "", "", "", "", ""]));
+  y = SB.length ? loTabel(g, M, 94, CW, KS, SB, { rh: 18 }) : ket(g, "Tidak ada bahan yang hampir habis.", M, 108, CW);
+  y = ket(g, "Minus artinya pemakaian menurut resep lebih besar dari pembelian yang tercatat. Biasanya pembelian belum dicatat, satuannya salah, atau resepnya belum pas. Hitung stok fisiknya dulu.", M, y + 13, CW) + 16;
+  const ct = []; if(m.satuanTakCocok.length) ct.push(`Satuan pembelian tidak cocok dengan satuan stok (tidak masuk hitungan stok): ${m.satuanTakCocok.join(", ")}.`);
+  if(m.menuTanpaResep.length) ct.push(`Menu tanpa resep (HPP Rp0): ${m.menuTanpaResep.map(x => x.menu).join(", ")}.`); if(m.namaTakDikenal.length) ct.push(`Gaji dengan nama yang tidak dikenali: ${m.namaTakDikenal.join(", ")}.`);
+  const bp = Object.keys(m.cek || {}); if(bp.length) ct.push(o.bulat ? `Cek hitungan: total per hari untuk ${bp.map(loBln).join(" dan ")} sama dengan angka bulanan Jeda Report.` : `*Perhatian:* total per hari tidak sama dengan angka bulanan Jeda Report (${bp.map(loBln).join(", ")}). Angka laporan ini perlu dicek.`);
+  if(ct.length && y < 520){ sub(g, "Catatan data", M, y); loDaftar(g, ct, M, y + 8, CW, 552 - y); }
+
+  // 6. Karyawan
+  g = baru("Penjualan per karyawan", "Cup = cup + cookies + cup gratis kartu stamp. Pecah tidak dihitung. Baris owner = penjualan dari Jeda Owner.");
+  const labH = h.map(t => lrHari(t).slice(0, 3)), PR = o.per.map(r => [{ t: r.n, w: 600 }, ...r.v.map((v, i) => r.jual[i] ? lrN(v) : { t: r.izin[i] ? "libur" : "–", c: LRC.merah, bg: MB }), { t: lrN(r.V), w: 700 }, loChg(r.V, r.Q), r.hari + "/7", r.hari ? lrN(r.V / r.hari, 1) : "–", loRp(r.rp), lrN(r.gratis), lrN(r.pecah), loRp(r.selisih, true)]);
+  o.own.forEach(r => PR.push([r.n + " (owner)", ...r.v.map(v => v ? lrN(v) : ""), { t: lrN(r.V), w: 700 }, loChg(r.V, r.Q), "", "", loRp(r.rp), lrN(r.gratis), "", ""])); const jm = i => lrJml(o.per.concat(o.own).map(r => r.v[i]));
+  const lj = d.lain.map(n => lrJml(d.cup(n, d.w))), lrp = lrJml(d.lain.map(n => lrJml(h.map(t => ((m.setoran[n] || {})[t] || {}).penjualan || 0))));
+  if(lrJml(lj)) PR.push(["Rider lain", ...h.map((t, i) => { const v = lrJml(d.lain.map(n => d.cup(n, d.w)[i])); return v ? lrN(v) : ""; }), { t: lrN(lrJml(lj)), w: 700 }, "", "", "", loRp(lrp), "", "", ""]);
+  PR.push(T(["Total", ...h.map((t, i) => lrN(jm(i) + lrJml(d.lain.map(n => d.cup(n, d.w)[i])))), lrN(lrJml(o.per.concat(o.own).map(r => r.V)) + lrJml(lj)), "", "", "", loRp(lrJml(o.per.concat(o.own).map(r => r.rp)) + lrp), "", "", ""]));
+  y = loTabel(g, M, 94, CW, [{ l: "Karyawan", w: 13.5 }, ...h.map((t, i) => ({ l: labH[i], l2: lrTgl(t), w: 5 })), { l: "Total", l2: "cup", w: 5.6 }, { l: "vs pekan", l2: "lalu", w: 7.5 }, { l: "Hari", l2: "jualan", w: 6 }, { l: "Rata²", l2: "/ hari", w: 5.6 }, { l: "Penjualan", w: 11 }, { l: "Gratis", w: 6 }, { l: "Pecah", w: 6 }, { l: "Selisih", l2: "setoran", w: 8.5 }], PR, { rh: 18, s: 9 });
+  y = ket(g, "“–” merah = tidak ada setoran dan tidak ada catatan absensi. Selisih setoran dari Cek Setoran Jeda Admin (+ lebih, − kurang). Total cup di sini sedikit berbeda dari halaman 1 karena di sini cup gratis ikut dihitung dan ukuran cup tidak dikonversi. Penjualan belum termasuk ongkir.", M, y + 13, CW) + 16;
+  const tb = 540 - y; if(tb > 90) lrTarget(g, d, y);
+  else { g = baru("Progres target", ""); lrTarget(g, d, 104); }
+  return hal.map(z => z.cv);
+}
+const lrSiap = L => !!L && L.hari === lrHariIni() && Date.now() - L.jam < 15 * 6e4;
+// versi: "rider" (hanya cup) atau "owner" (dengan uang). Hasil: { gambar: [File], pdf: File, teks }
+function siapkanLaporan(versi, akhir){
+  const key = versi + akhir;
+  if(lrSiap(LR[key])) return Promise.resolve(LR[key]);
+  if(lrTunggu[key]) return lrTunggu[key];
+  return lrTunggu[key] = (async () => {
+    const [d, m] = await Promise.all([lrData(akhir), versi === "owner" ? apiGet({ action: "getLaporanMingguan", akhir }) : null]);
+    // Server lama tidak kenal action ini dan membalas data lain.
+    if(versi === "owner" && !m.weeks) throw new Error("Versi owner butuh Kode.gs terbaru. Tempel Kode.gs, lalu Deploy > New version.");
+    const o = versi === "owner" ? loOlah(m, d) : lrOlah(d);
+    if(versi === "rider" && !o.A) throw new Error("Belum ada penjualan rider di pekan ini.");
     const logo = await new Promise(r => { const g = new Image(); g.onload = () => r(g); g.onerror = () => r(null); g.src = "logo-j.png"; });
     if(document.fonts) await Promise.race([Promise.all(["400 10px Inter", "600 10px Inter", "700 10px Inter", "600 12px Poppins", "700 16px Poppins"].map(f => document.fonts.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
-    const judul = `Laporan_Mingguan_Tim_Jeda_${d.w.hari[0]}_sd_${akhir}`;
-    return LR[akhir] = { file: new File([await lrPdf(lrHalaman(d, o, logo), judul)], judul + ".pdf", { type: "application/pdf" }), teks: lrTeks(d, o), jam: Date.now(), hari: lrHariIni() };
-  })().finally(() => { delete lrTunggu[akhir]; });
+    const nama = `Laporan_Mingguan_${versi === "owner" ? "Owner" : "Tim"}_Jeda_${d.w.hari[0]}_sd_${akhir}`, kv = versi === "owner" ? loHalaman(o, logo) : lrHalaman(d, o, logo), jpg = [];
+    for(const c of kv) jpg.push(await lrJpg(c));
+    const pdf = await lrPdf(kv, jpg, nama); kv.forEach(c => { c.width = c.height = 0; });
+    return LR[key] = { gambar: jpg.map((b, i) => new File([b], `${nama}_${i + 1}.jpg`, { type: "image/jpeg" })), pdf: new File([pdf], nama + ".pdf", { type: "application/pdf" }), teks: versi === "owner" ? loTeks(o) : lrTeks(d, o), jam: Date.now(), hari: lrHariIni() };
+  })().finally(() => { delete lrTunggu[key]; });
 }
 let lrToastT = null;
 function lrPesan(s, lama){ $("lrToast").textContent = s; $("lrToast").classList.toggle("on", !!s); clearTimeout(lrToastT); if(s && !lama) lrToastT = setTimeout(() => $("lrToast").classList.remove("on"), 6000); }
-async function shareRider(akhir){
-  try{
-    let L = LR[akhir]; const siap = L && L.hari === lrHariIni() && Date.now() - L.jam < 15 * 6e4;
-    if(!siap){ lrPesan("Menyiapkan laporan rider...", true); L = await siapkanRider(akhir); }
-    const data = { files: [L.file], text: L.teks };
-    if(!navigator.canShare || !navigator.canShare(data)){ lrPesan("Browser ini belum mendukung share PDF. Buka Jeda Report di Chrome Android."); return; }
-    if(navigator.clipboard) navigator.clipboard.writeText(L.teks).catch(() => {});
-    lrPesan(""); await navigator.share(data);
-  }catch(e){
-    if(e.name === "AbortError") return;
-    // Browser hanya mengizinkan share tepat setelah klik. Kalau penyiapan terlalu lama, minta satu klik lagi.
-    lrPesan(e.name === "NotAllowedError" ? "Laporan sudah siap. Klik Share WhatsApp sekali lagi." : "Gagal: " + e.message);
-  }
+const lrPekanOpsi = () => Array.from({ length: 8 }, (_, i) => lrTambah(lrJumatTerakhir(), -7 * i)).map(e => `<option value="${e}">${lrPendek(lrTambah(e, -6))} – ${lrPendek(e)} ${e.slice(0, 4)}</option>`).join("");
+// Jendela Share WhatsApp: pilih versi & pekan, lihat dulu, baru kirim.
+function bukaShare(akhir){
+  let versi = "rider", L = null, url = [], urut = 0;
+  const lepas = () => { url.forEach(u => URL.revokeObjectURL(u)); url = []; };
+  bukaModal("Share WhatsApp", `<div id="shW">
+    <div class="shv" role="group" aria-label="Versi laporan"><button type="button" class="on" data-v="rider"><b>Versi rider</b><span>Hanya cup, tanpa uang</span></button><button type="button" data-v="owner"><b>Versi owner</b><span>Laba, kas, stok, piutang</span></button></div>
+    <select class="inp" id="shPekan" aria-label="Pekan" style="width:100%">${lrPekanOpsi()}</select>
+    <button class="btn pri" id="shGambar" disabled>Kirim gambar + teks</button>
+    <div class="shb"><button class="btn" id="shPdf" disabled>Kirim PDF</button><button class="btn" id="shKirimTeks" disabled>Kirim teks</button><button class="btn" id="shUnduh" disabled>Unduh PDF</button></div>
+    <p class="note" id="shMsg" role="status"></p>
+    <div id="shLihat"></div>
+    <label class="fl" for="shTeks">Teks yang ikut dikirim</label><textarea class="inp" id="shTeks" rows="6" style="width:100%; height:auto; font-family:inherit; line-height:1.45"></textarea></div>`, true);
+  modalBatal = () => { urut++; lepas(); };
+  if([...$("shPekan").options].some(x => x.value === akhir)) $("shPekan").value = akhir;
+  const tombol = ["shGambar", "shPdf", "shKirimTeks", "shUnduh"], pesan = (s, galat) => { if($("shMsg")){ $("shMsg").textContent = s; $("shMsg").style.color = galat ? "#C2410C" : ""; } };
+  const muat = async () => {
+    const no = ++urut; L = null; lepas(); tombol.forEach(b => { $(b).disabled = true; }); $("shLihat").innerHTML = ""; $("shTeks").value = "";
+    $("shW").querySelectorAll("[data-v]").forEach(b => { b.classList.toggle("on", b.dataset.v === versi); b.setAttribute("aria-pressed", b.dataset.v === versi); });
+    pesan(versi === "owner" ? "Menyiapkan laporan owner. Bisa sampai setengah menit..." : "Menyiapkan laporan rider...");
+    try{
+      const x = await siapkanLaporan(versi, $("shPekan").value); if(no !== urut) return; L = x;
+      url = L.gambar.map(f => URL.createObjectURL(f)); $("shLihat").innerHTML = url.map((u, i) => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Halaman ${i + 1}"></a>`).join("");
+      $("shTeks").value = L.teks; tombol.forEach(b => { $(b).disabled = false; }); pesan(`${L.gambar.length} gambar siap dikirim.`);
+    }catch(e){ if(no === urut) pesan("Gagal: " + e.message, true); }
+  };
+  const kirim = async (data, sesudah) => {
+    if(!navigator.share || (data.files && !(navigator.canShare && navigator.canShare(data)))) return pesan("Browser ini belum bisa share. Buka di Chrome Android, atau klik Unduh PDF.", true);
+    try{ await navigator.share(data); pesan(sesudah); }
+    catch(e){ if(e.name !== "AbortError") pesan(e.name === "NotAllowedError" ? "Klik sekali lagi." : "Gagal: " + e.message, true); }
+  };
+  const teks = () => $("shTeks").value.trim(), salin = () => { if(teks() && navigator.clipboard) navigator.clipboard.writeText(teks()).catch(() => {}); };
+  $("shW").querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { if(versi !== b.dataset.v || !L){ versi = b.dataset.v; muat(); } }));
+  $("shPekan").addEventListener("change", muat);
+  $("shGambar").addEventListener("click", () => { salin(); const t = teks(); kirim(t ? { files: L.gambar, text: t } : { files: L.gambar }, "Kalau teksnya kosong di WhatsApp, tempel saja. Teks sudah disalin."); });
+  $("shPdf").addEventListener("click", () => { salin(); kirim({ files: [L.pdf] }, "WhatsApp tidak menerima teks bersama PDF. Klik Kirim teks untuk mengirim teksnya."); });
+  $("shKirimTeks").addEventListener("click", () => { if(teks()) kirim({ text: teks() }, ""); });
+  $("shUnduh").addEventListener("click", () => { const u = URL.createObjectURL(L.pdf), a = document.createElement("a"); a.href = u; a.download = L.pdf.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); });
+  muat();
 }
-$("btnBagikan").addEventListener("click", () => shareRider(lrJumatTerakhir()));
-$("lrPekan").innerHTML = Array.from({ length: 8 }, (_, i) => lrTambah(lrJumatTerakhir(), -7 * i)).map(e => `<option value="${e}">${lrPendek(lrTambah(e, -6))} – ${lrPendek(e)} ${e.slice(0, 4)}</option>`).join("");
-$("lrShare").addEventListener("click", () => shareRider($("lrPekan").value));
-$("lrLihat").addEventListener("click", async () => {
-  try{ lrPesan("Menyiapkan laporan rider...", true); const L = await siapkanRider($("lrPekan").value); lrPesan(""); const u = URL.createObjectURL(L.file), a = document.createElement("a"); a.href = u; a.download = L.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
-  catch(e){ lrPesan("Gagal: " + e.message); }
-});
+$("btnBagikan").addEventListener("click", () => bukaShare(lrJumatTerakhir()));
+$("lrPekan").innerHTML = lrPekanOpsi();
+$("lrShare").addEventListener("click", () => bukaShare($("lrPekan").value));
 $("lrPdfLain").addEventListener("click", bukaBagikan);
 $("btnReload").addEventListener("click", () => { LR = {}; });
-document.addEventListener("visibilitychange", () => { if(!document.hidden && state.jenis !== "Investor") siapkanRider(lrJumatTerakhir()).catch(() => {}); });
-// Disiapkan diam-diam setelah aplikasi terbuka, supaya klik pertama langsung membuka menu share.
-setTimeout(() => { if(state.jenis !== "Investor") siapkanRider(lrJumatTerakhir()).catch(() => {}); }, 2500);
+// Versi rider disiapkan diam-diam supaya jendela share langsung siap. Versi owner baru dihitung saat dipilih.
+document.addEventListener("visibilitychange", () => { if(!document.hidden && state.jenis !== "Investor") siapkanLaporan("rider", lrJumatTerakhir()).catch(() => {}); });
+setTimeout(() => { if(state.jenis !== "Investor") siapkanLaporan("rider", lrJumatTerakhir()).catch(() => {}); }, 2500);
 // ---------- Update otomatis (sama di semua aplikasi Jeda) ----------
 // Cek versi baru saat app dibuka, saat kembali dari background, dan tiap 10 menit.
 // Kalau sedang ada isian yang diketik, app TIDAK dimuat ulang sendiri: muncul tombol "Perbarui".

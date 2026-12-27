@@ -3,7 +3,7 @@
 const { load } = require('./emu');
 const fs = require('fs');
 const [codePath, snapPath, akhir, outPath] = process.argv.slice(2);
-const HOOK = "  globalThis.__RPT = { hppMenu, petakan, logGab, proc, setoran, absensi, idx, base, satuanJenis, unitDari, peng, riderList, B, F, jenisKeBaris, menuOwnerSub };\n  return {\n    piutangList, stok,";
+const HOOK = "  globalThis.ONGKIR_MENU_LABEL = ONGKIR_MENU_LABEL; globalThis.STATUS_DP_TERBUKA = STATUS_DP_TERBUKA; // const tidak terlihat dari luar vm\n  globalThis.__RPT = { hppMenu, petakan, logGab, proc, setoran, absensi, idx, base, satuanJenis, unitDari, peng, riderList, B, F, jenisKeBaris, menuOwnerSub };\n  return {\n    piutangList, stok,";
 const { ctx, ss } = load(codePath, snapPath, c => { if (c.indexOf("  return {\n    piutangList, stok,") < 0) throw new Error('hook point not found'); return c.replace("  return {\n    piutangList, stok,", HOOK); });
 const m = ctx.rptBangunModel(ss, akhir.slice(0, 4));
 const R = ctx.__RPT;
