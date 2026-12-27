@@ -19,7 +19,7 @@ python3 "$DIR/xlsx2json.py" "$XLSX" "$WORK/snapshot.json" > /dev/null
 TZ=Asia/Jakarta node "$DIR/weekly.js" "$WORK/rider/Code.gs.txt" "$WORK/snapshot.json" "$AKHIR" "$WORK/weekly.json"
 PDF="$OUT/Laporan_Mingguan_Jeda_${AWAL}_sd_${AKHIR}.pdf"
 python3 "$DIR/build_pdf.py" "$WORK/weekly.json" "$PDF" "$DIR/../logo-j.png"
-PDFTIM="$OUT/Rekap_Penjualan_Tim_Jeda_${AWAL}_sd_${AKHIR}.pdf"
+PDFTIM="$OUT/Laporan_Mingguan_Tim_Jeda_${AWAL}_sd_${AKHIR}.pdf"
 python3 "$DIR/build_pdf_tim.py" "$WORK/weekly.json" "$PDFTIM" "$DIR/../logo-j.png"
 echo "SELESAI $PDF"
 echo "SELESAI $PDFTIM"

@@ -39,7 +39,7 @@ def teks_tim(d):
     hari = [x for x in d['hariList'] if w['s'] <= x <= w['e']]
     per = {x: sum(rider_minggu(d, n, w)['per'][x] for n in d['rider']) for x in hari}
     top = max(hari, key=lambda x: per[x])
-    L = ['*Rekap Penjualan Tim Jeda.co*', _periode(w), '',
+    L = ['*Laporan Mingguan Tim Jeda.co*', _periode(w), '',
          f"*Total tim:* {angka(a)} cup ({_naik(a, b)})",
          f"*Hari paling ramai:* {HARI[D(top).weekday()]} {tgl_pendek(top)}, {angka(per[top])} cup", '', '*Cup per rider*']
     for n in urut_rider(d, w):

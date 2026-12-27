@@ -235,6 +235,9 @@
   @page{ size:A4 landscape; margin:10mm; }
   #printArea{ display:none; }
   body.bagikan #rotate{ display:none !important; }
+  #btnBagikan{ white-space:nowrap; font-size:0.8rem; font-weight:600; }
+  #lrToast{ position:fixed; left:50%; bottom:1.4rem; transform:translateX(-50%); z-index:99998; background:#1F2A1A; color:#fff; padding:0.65rem 1rem; border-radius:0.6rem; font-size:0.85rem; max-width:88vw; display:none; }
+  #lrToast.on{ display:block; }
   @media print{
     html{ font-size:13px !important; }
     header .filters, header .hdr-act, nav#side, #drawer, #scrim, #modal, footer .noprint, .tools, .warnbar a, .toolbar, .opbar, .subtabs{ display:none !important; }
@@ -257,6 +260,7 @@
 </style>
 </head>
 <body data-layout="xl">
+<div id="lrToast" role="status"></div>
 <div id="opening" aria-hidden="true"><svg viewBox="101.0 55.4 478.9 508.2" fill="#627427"><path d="M398.8 56.4C373.3 56.5 357.1 56.6 355.8 56.7C348.9 57.4 342.3 60.9 337.5 66.6C333.1 72 331.2 76.9 328.3 90.3C326.5 98.6 326.5 100.3 328.4 101.4C329 101.8 329.4 101.8 346.7 101.9C356.4 102 364.8 102.1 365.4 102.1C365.9 102.1 372.9 102.2 380.9 102.3C397 102.5 396.5 102.4 396.8 103.6C396.9 104.1 396.6 106.8 395.9 112.1C395.7 113.6 395.3 116.4 395.1 118.3C394.8 120.2 394.3 123.8 394 126.2C393.6 128.6 393 133.3 392.6 136.7C392.2 140.2 391.7 144 391.5 145.4C390.8 149.5 388.7 165.7 387.8 173.4C387.6 175.1 387.1 178.4 386.8 180.7C385.9 186.5 385.1 192.8 384.9 195.1C384.6 197.5 383.4 206.6 381.9 216.7C380.6 225.3 378.5 231.8 373.9 241.5C370.2 249.1 365.6 256.1 359.2 263.5C348.9 275.4 334.5 285 318.9 290.2C314.6 291.6 308.2 293.1 305.1 293.4C299.1 294.1 297.1 294.2 294.4 294.2C285.9 294.2 275.8 291.8 267.7 287.8C265.9 286.9 265.4 286.5 265.4 286.1C265.4 285.3 265.8 285.3 268.5 285.5C278.5 286.3 290.9 285 300.8 282C301.7 281.7 303 281.3 303.6 281.2C307.7 280.2 314.7 277.5 320.1 274.8C331.1 269.4 337 265 346.7 255.4C351.8 250.4 352.9 248.9 357.3 242.3C363 233.7 365.3 229.5 367.1 224.6C368 222.1 368.1 221.3 367.6 220.7C367.1 220.2 366.6 220.3 363.9 221C356.5 223 351.1 225.2 343.5 229.3C331.6 235.5 325.6 239.8 315.2 249.2C310.7 253.2 309.8 253.9 309.5 253.2C309.3 252.6 310.5 250.7 314.6 245.2C318.9 239.6 321.8 236.3 326.1 232.2C335.7 223.2 341.6 218.9 351.5 214.1C357.4 211.2 365.1 208.3 368.9 207.6C372.6 206.8 373.2 205.9 374.3 199.8C375.6 192.4 374.4 187.6 369.7 182.2C366.7 178.8 360.7 175 355.1 173C354.1 172.6 352.9 172.1 352.4 171.9C349.5 170.7 349.2 170.9 347.4 175.6C346.3 178.6 346.5 179.1 349.5 179.8C351.2 180.2 354 181.2 356.2 182.2C361.6 184.8 363.6 188.3 361.6 191.8C359.1 195.9 353.5 199.3 341.1 204C339.7 204.5 337.9 205.2 337.2 205.5C331.9 207.5 328.7 208.6 325.2 209.5C321.1 210.6 315.2 211.9 312.4 212.4C311.4 212.5 309.6 212.9 308.3 213.1C307 213.3 305 213.7 303.8 213.8C302.6 214 300.7 214.3 299.7 214.5C298.6 214.7 295.8 215 293.4 215.3C291 215.6 288.1 215.9 286.9 216.1C283.5 216.6 266.6 216.6 263.1 216.1C261.8 215.9 260 215.7 259.2 215.6C251.5 214.6 246.4 212.3 244.6 209C243.9 207.6 244 205.2 244.8 203.4C246.6 200 249.6 197.3 257 192.9C264.4 188.4 270.4 185.8 278.4 183.4C279.8 182.9 281.9 182.3 283 182C285.1 181.3 292.5 179.5 295 179.1C300.7 177.9 309.9 177 317.7 176.8C323.2 176.6 322.7 177 325.1 171.8C326.4 168.7 326.5 168.2 325.9 167.8C325 167.2 314.8 167.1 306.9 167.6C294.8 168.3 275.8 172.4 267.1 176.1C266.5 176.3 265 177 263.8 177.5C256.5 180.5 254.3 181.6 249.9 184.3C239.8 190.3 233.1 196.2 228.7 202.8C222.9 211.8 220.1 224.3 221.5 236.2C222.6 246.2 226 257.3 230.4 265.2C237.6 278.1 247.1 289 257.4 296C273.9 307.2 293.3 313.6 315.1 315.2C321.8 315.6 338.9 315.8 345 315.5C360.3 314.7 376.1 310.7 388.3 304.4C403.7 296.4 417.2 284.4 426.8 270.1C433.3 260.3 437.5 251.4 442.1 237.5C443.7 232.5 444.7 229 446.7 220.9C447.1 219.2 447.8 216.5 448.2 214.8C448.9 211.9 449.5 208 450.5 200.8C450.7 198.8 451.1 196.4 451.3 195.4C451.5 194.4 451.7 192.9 451.9 192C452 191.2 452.3 188.7 452.7 186.6C453 184.5 453.4 182 453.5 181.2C453.7 179.6 454.8 172.9 455.7 167.2C456 165.4 456.4 162.8 456.5 161.5C456.7 160.1 457 158.3 457.1 157.4C457.2 156.6 457.6 154.4 457.8 152.6C458.9 145.3 460.2 136.7 460.7 133.1C461 131.1 461.5 127.8 461.8 126C462.1 124.1 462.7 120.3 463.1 117.6C463.5 114.8 464.1 111.1 464.4 109.2C464.7 107.3 465 105.1 465.1 104.2C465.3 102.5 466.2 96.8 467.4 89.4C467.8 86.7 468.3 84 468.3 83.4C468.4 82.9 468.6 81.3 468.8 79.9C469 78.6 469.4 76 469.6 74.3C469.9 72.6 470.4 68.8 470.9 65.9C472 59 472 58.5 471.6 57.7C470.8 56.3 472.1 56.4 455 56.3C446.5 56.3 421.2 56.3 398.8 56.4ZM375.5 124.9C375 125.1 373.9 125.5 373.2 125.8C371.7 126.4 370.5 126.9 364.6 129C359.3 130.9 359.6 130.8 355.1 132.2C350.9 133.5 349.9 134 348.9 134.8C348.1 135.5 348.1 135.5 344 145C343 147.2 342.6 148.2 340.8 152.3C340.3 153.5 338.7 156.9 337.4 159.7C336 162.6 334.1 166.9 333 169.5C330.7 174.8 330.7 174.7 325.6 184.7C321.7 192.4 321.5 193 321.9 193.9C322.4 194.8 324.6 195.3 328.3 195.4C332.1 195.4 332.8 194.9 334.8 190.3C336.6 186.4 336.7 186.1 338.7 181.4C339.8 178.9 341.2 175.8 341.8 174.4C342.4 173.1 343.7 170.4 344.6 168.3C345.5 166.2 346.9 163.1 347.7 161.5C348.5 159.8 349.4 157.8 349.8 157C350.1 156.2 351.2 153.7 352.2 151.6C353.2 149.5 354.4 146.9 354.8 145.9C355.8 143.7 356.5 142.7 357.3 142.2C357.9 141.8 364.9 139.4 370.4 137.8C372.1 137.2 374.5 136.5 375.6 136.2C378.8 135.2 380 134.1 380.8 131.7C381.5 129 379.9 125.6 377.6 124.9C376.5 124.6 376.7 124.6 375.5 124.9ZM311 328.5C304.3 329.2 298.1 331.1 293.2 333.9C286.3 337.8 279.6 345.6 276.7 353.1C273.3 361.7 273.4 374 276.8 382.5C280.5 391.9 288.5 399.8 297.8 403.7C305.6 406.9 316.5 407.5 325.3 405.1C334.7 402.5 342.7 396.9 348.1 388.9C352.3 382.7 354.3 375.5 354.3 367.1C354.3 362.8 354.1 360.6 353.1 357.2C351.3 350.6 348.7 346 343.9 340.7C338.5 334.8 330.1 330.4 321.6 329C319.2 328.6 313.1 328.3 311 328.5ZM316.1 349.3C321.4 349.9 325.4 352.3 328.2 356.5C331.7 361.6 332.3 369.5 329.8 375.5C327.8 380.3 324.5 383.3 319.7 384.8C315.5 386.2 312.1 386.2 308.2 384.8C304.9 383.6 302.6 381.9 300.5 379.2C293.5 369.8 296.2 356 306.1 351.1C309.5 349.4 312.6 348.9 316.1 349.3ZM211.9 329.3C208 329.9 205.3 332.3 204.5 335.7C204.1 337.7 204.1 397.6 204.5 399.4C205.3 402.4 208 404.7 211.4 405.5C213 405.8 217.2 405.9 219.3 405.6C222.1 405.2 225.1 403.1 226.2 400.9L226.8 399.8L226.9 392.2C227 388 227.1 384.3 227.2 383.9C227.2 383.5 227.6 382.9 228.2 382.3C229 381.5 229.2 381.4 229.9 381.4C230.6 381.4 230.8 381.5 231.8 382.5C233.2 384 239 390.7 240.9 393C241.8 394 243.2 395.6 244 396.5C244.8 397.4 246.2 399 247 400C251.2 405 253.2 405.9 259.5 405.7C262.7 405.6 263.1 405.6 264.6 405.1C269 403.5 271.6 400.2 271.3 396.2C271.2 393.7 269.9 391.8 264.8 386.5C258.8 380.3 253.5 374.6 248.2 368.7C246.5 366.9 246.3 366.3 247 365.3C247.6 364.4 252.2 359.5 259.8 351.5C263.1 348.1 266.5 344.6 267.3 343.6C269.7 341 270.5 339 270 336.8C269 331.9 264.2 329 257.3 329C252.4 329 249.5 330.6 245.3 335.5C244.4 336.5 242.6 338.6 241.2 340.1C239.9 341.6 237.1 344.7 235.1 347C229.2 353.8 228.3 354.8 227.8 354.8C227.5 354.8 227.2 354.6 227.1 354.4C227 354.3 226.9 349.9 226.9 344.7L226.8 335.4L226.1 334.1C225 331.7 223.1 330.1 220.7 329.5C219.2 329 214 328.9 211.9 329.3ZM443.1 329.2C439.2 329.8 436.7 332.1 435.6 336.1C435.3 337.3 435.3 339.3 435.2 359.5C435.2 389.7 435.3 399 435.9 400.5C436.8 402.8 438.9 404.7 441.5 405.5C443.3 406 450 406 451.8 405.5C455.4 404.4 458 401.8 458.6 398.6C458.9 396.6 458.9 337.5 458.5 335.9C457.6 332.1 455.1 329.9 451 329.3C448.9 329 445.1 328.9 443.1 329.2ZM378.2 329.4C370 329.5 370.1 329.5 367.6 330.8C365.6 331.9 364.1 334 363.5 336.5C363.1 338.1 363.1 397.9 363.5 399.5C364.3 402.7 367.1 405.1 370.9 405.8C373.3 406.2 378.9 405.9 380.5 405.3C382.9 404.4 384.4 403.1 385.3 401.1C385.8 399.9 386.1 396.2 386.1 389.4C386.1 384.1 385.7 384.5 393.4 384.3C402.4 384.1 405.8 383.5 410.4 381.6C418.3 378.4 423.2 373.6 425.4 366.7C426.7 362.8 427 361.1 427 357C426.9 352.7 426.7 350.8 425.9 348C423.1 338.7 414.3 331.6 403.1 329.6C401.1 329.3 389.9 329.2 378.2 329.4ZM398.4 349C402.4 350.3 404.4 352.9 404.3 357C404.3 360.7 402.1 363.9 398.7 365.1C397.3 365.6 393.8 365.9 390.2 365.7L386.9 365.5L386.4 364.9L385.9 364.4L386 357.1C386.1 349.2 386.1 349.1 387.1 348.7C387.9 348.4 388.3 348.4 392.7 348.4C396.7 348.4 397 348.5 398.4 349ZM513.8 420.9C508.8 421.6 505.1 423.7 503.1 427C502.6 427.7 501.6 429.9 500.7 431.8C499.9 433.8 498.8 436.2 498.3 437.3C496.8 440.5 495.9 442.6 493.8 447.9C490.7 455.5 490.2 456.8 489.5 458.5C489.1 459.3 488.1 461.5 487.3 463.4C484.5 469.8 482.5 474.8 479.9 481.8C479.4 483.3 478.6 485.3 478.2 486.2C477.2 488.5 477.1 491.3 478 493C478.9 494.8 481.1 496.3 483.3 496.9C484.7 497.2 492.7 497.1 494 496.8C497.3 496.1 498.5 494.6 501 488.5C502.1 486 502.5 485.5 503.5 485.1C504.3 484.8 505.8 484.8 517.2 484.9L530 484.9L530.7 485.6C531.2 486.2 531.6 486.9 532.2 488.5C534 493.3 535.2 495.1 537.8 496.3L539.2 497L543.8 497C549.1 497.1 550.3 496.9 552.6 495.7C554.1 494.9 555.2 493.9 555.9 492.3C556.7 490.6 556.7 487.9 555.9 485.9C555.5 485.1 555 483.9 554.7 483.1C553.3 479.4 549 468.9 548 466.4C546.5 463.1 545.8 461.4 543.9 456.7C543.1 454.7 542.1 452.5 541.8 451.7C541.5 451 540.8 449.4 540.4 448.2C539.9 447.1 539.1 445.2 538.6 444.1C538.2 443 537.1 440.5 536.3 438.5C532.9 429.9 532 427.9 531.3 426.9C529.5 424.4 526.5 422.3 523.4 421.5C520.8 420.8 516.4 420.5 513.8 420.9ZM517.4 448.5C517.9 448.7 518.4 449.8 519.2 452.3C520.1 455.2 521.5 458.9 521.8 459.6C522.4 460.7 523.6 464.3 523.6 465C523.6 466.4 523.4 466.4 516.8 466.5C511.1 466.5 511 466.5 510.4 466.1C509.7 465.6 509.7 464.8 510.5 463.1C510.8 462.3 511.1 461.7 511.1 461.6C511.1 461.4 513.1 456.1 514.4 452.6C516 448.7 516.4 448.2 517.4 448.5ZM365.2 421.3C361 421.8 357.5 423.3 355.3 425.6C354.2 426.8 352.9 429.3 350.8 434.4C348.4 440.2 347.3 442.8 345.6 446.9C343.4 452.1 340.6 458.7 340.6 458.8C340.6 458.8 340.2 459.8 339.7 460.8C339.3 461.9 338.6 463.6 338.2 464.5C337.8 465.4 337.2 466.9 336.8 467.7C333.7 474.8 329.9 485 329.3 487.6C328.7 490.5 329.5 492.9 331.4 494.7C333.6 496.7 335.2 497.1 340.5 497.1C344.5 497.1 345.6 496.9 347.3 496C349.5 495 350.4 493.7 352.7 488.4C353.2 487.2 353.8 486 354 485.7C354.8 484.9 355 484.9 368.2 484.8C382.8 484.7 381.7 484.6 382.5 486.5C384.7 492.4 385.3 493.6 386.8 495.1C388.8 497 389.4 497.2 395.2 497.2C398.6 497.2 400.3 497.1 401.1 496.9C404.9 496 407.3 493.2 407.5 489.6C407.6 488.2 407.5 488 406.7 485.7C404.4 479.7 400.3 469.7 398.2 464.9C396.4 460.9 395.4 458.5 393.3 453.3C392.2 450.5 389.8 444.9 387.4 439.5C386.7 437.9 385.9 436 385.6 435.2C384.2 431.6 382.5 427.7 382 427C380.3 424.2 377.2 422.2 373.3 421.6C371.2 421.2 367 421.1 365.2 421.3ZM368.8 448.5C369.4 449 370 450.5 372.9 459.1C375 465.3 375 465.6 373.9 466.1C373.5 466.3 371.9 466.4 368 466.5C360.3 466.6 360.4 466.7 362.2 461.5C362.8 459.7 363.6 457.5 363.9 456.7C364.2 455.8 364.9 453.9 365.5 452.4C366.9 448.8 367 448.4 367.5 448.2C368.2 448 368.2 448 368.8 448.5ZM131.1 421.8C127.9 422.8 125.8 424.8 124.8 427.8C124.4 429.2 124.4 488.9 124.9 490.6C125.5 493 127.2 495 129.6 496.2C130.9 496.8 131.4 496.9 133.6 497.1C141.3 497.8 145.2 496.3 147.1 492.2C147.6 491.2 147.6 491 147.7 483.5C147.8 475 147.8 475 149.2 473.8C150.2 472.9 151.1 472.9 152 473.8C153.3 475.2 158.5 480.9 160.3 483.1C169.8 494.1 172.3 496.4 175.8 497C177.9 497.4 183 497.4 184.7 497C189.3 496 192.5 492.6 192.7 488.7C192.9 485.5 192.3 484.5 187.3 479.2C185.4 477.2 182.5 474.1 180.9 472.5C179.4 470.8 176 467.2 173.3 464.5C168.3 459.3 167.6 458.4 168 457.4C168.1 457.1 170.1 455 172.4 452.8C174.6 450.5 177.6 447.4 179 445.9C180.4 444.4 183.5 441.1 185.9 438.7C191.4 433.2 191.9 432.2 191.3 429.1C190.7 425.6 187.8 422.9 183.5 421.8C182.1 421.4 177.4 421.4 175.6 421.8C173.9 422.1 171.5 423.3 170.3 424.3C168.7 425.7 161.1 433.8 153.9 441.8C149.4 446.9 149.2 447 148.7 447C147.7 447 147.7 446.7 147.7 438.1C147.7 433.6 147.6 429.4 147.5 428.7C147.1 426 145.4 423.8 142.7 422.4L141 421.6L136.4 421.5C133.1 421.5 131.7 421.6 131.1 421.8ZM215.4 421.7C210.1 421.8 208.8 421.9 208.1 422.1C204.4 423.5 202.6 425.5 201.9 428.6C201.5 430.3 201.6 488.4 202 490C202.7 493.2 205.7 496.2 209 496.9C210.4 497.2 252.6 497.2 253.9 496.9C257.5 496.1 259.5 493.2 259.8 488.2C260.1 483.5 258.7 480.4 255.5 478.6L254.4 478.1L240.2 478C227.1 477.9 226 477.9 225.5 477.5C224.7 477 224.5 475.9 224.6 472.5C224.6 469.6 224.6 469.5 225.2 469L225.7 468.4L236 468.5C248.9 468.6 249.3 468.5 251.4 466.2C253.1 464.4 253.4 463.6 253.4 459.2C253.4 454.8 253.1 454 251.5 452.2C249.8 450.4 250.5 450.4 237.3 450.4L225.7 450.4L225.1 449.9L224.5 449.3L224.5 446C224.5 443.5 224.6 442.6 224.8 442.2C225.5 440.9 225.3 440.9 239.4 441C249.7 441.1 252.4 441 253.2 440.8C254.7 440.4 256.4 439.1 257.5 437.6C258.5 436.1 258.7 435.4 258.9 432.9C259.5 427.7 258 423.8 254.6 422.2L253.5 421.6L237.6 421.6C228.9 421.6 218.9 421.6 215.4 421.7ZM276.8 421.7C273.3 422.2 270.5 424.7 269.8 428.2C269.3 430.2 269.4 489 269.9 490.6C270.5 493 272.3 495 274.8 496.2C276.7 497 278.5 497.1 299 497L318.3 497L319.5 496.4C323 494.8 324.4 491.8 324.2 486.2C324.1 481.8 323.1 479.6 320.8 478C319.1 476.9 318.7 476.9 305.8 477.1C295.3 477.2 294 477.2 293.5 476.9C292.2 476.2 292.3 477.4 292.3 451.9C292.3 425.8 292.4 427.6 290.8 425.2C289.9 423.8 288.2 422.6 286.5 422C285.2 421.6 279 421.4 276.8 421.7ZM424.7 421.7C421.9 421.8 421.6 421.8 420.1 422.5C417.4 423.6 415.4 426 414.8 428.8C414.4 430.5 414.4 489.9 414.8 491.1C415.7 494 418.4 496.3 421.5 497C423.4 497.4 429.1 497.4 430.9 497C433.7 496.4 436 494.6 436.9 492.4C437.4 491 437.6 487.2 437.7 480.9C437.7 477.2 437.8 476.7 438.7 476.2C439.1 476.1 441.2 475.9 445.4 475.8C452.1 475.6 453.2 475.4 457.1 474.6C463.3 473.2 468.5 470.5 472.2 466.7C475 463.8 476.5 460.9 477.8 455.9L478.6 453.1L478.6 448.2L478.6 443.3L477.8 440.6C475.8 433.2 472.4 429 465.8 425.4C462.6 423.7 457.4 422.1 453.4 421.7C451.5 421.4 429.7 421.4 424.7 421.7ZM451.2 441.2C453.7 442.4 455.5 444.8 456 447.5C456.5 450.1 455.3 453.6 453.3 455.3C451.1 457.2 449.4 457.6 443.8 457.8C437.1 458 437.5 458.6 437.5 449.5C437.5 441.8 437.6 441.4 438.7 440.9C439.3 440.6 440.4 440.6 444.7 440.6C450.1 440.7 450.1 440.7 451.2 441.2ZM254.1 523.7C252.3 524.7 252.4 523.7 252.4 537.5L252.3 549.8L251.8 550.8C250.4 553.7 247.1 553.9 243.8 551.5C241.8 550 241.4 549.9 239.7 550.7C234.7 553 234 555.1 237 558.3C240.4 562.1 247 563.6 253.1 562.2C257.8 561.1 261.3 557.5 262.5 552.7C263 550.5 263.2 527.6 262.7 525.9C262.1 523.9 260.9 523.3 257.3 523.3C255.4 523.3 254.9 523.3 254.1 523.7ZM425.3 523.6C423 524.2 421.8 525.9 419.4 531.9C419.2 532.4 418.5 534 417.9 535.4C417.3 536.8 416.2 539.5 415.5 541.3C413.7 545.8 412.3 549.2 409.9 554.6C407.8 559.5 407.6 560.2 408.5 561.2C409.2 562.1 410.3 562.3 413.3 562.3C417.5 562.3 417.8 562.1 419.7 558.6C421.3 555.5 420.8 555.7 428.2 555.5C436.1 555.3 435.6 555.1 437.5 558.9C439.2 562.2 439.9 562.5 444.6 562.3C447.6 562.1 448.9 561.4 448.8 559.6C448.8 558.8 445.9 551.5 443.7 546.5C441.8 542.3 440.3 538.8 439.9 537.5C439.7 536.9 439 535.1 438.3 533.4C437.6 531.7 436.8 529.5 436.4 528.4C435.3 525.3 434.2 524 432.4 523.5C431.2 523.2 426.5 523.2 425.3 523.6ZM429.6 537.6C429.8 537.9 430.2 539.2 430.6 540.4C430.9 541.6 431.4 543.1 431.7 543.8C432.6 546.4 432.1 546.9 428.4 546.9C424.8 546.9 424.2 546.3 425.4 543.6C425.7 542.9 426.2 541.4 426.6 540.2C427.5 537 428.8 536 429.6 537.6ZM293.4 524C292.7 524.3 292.3 524.7 291.9 525.5L291.4 526.4L291.4 543.2C291.4 559.6 291.4 559.9 291.8 560.6C292.6 562.1 292.3 562 305.1 562.2C319.3 562.4 319.2 562.4 320.1 560.1C320.6 558.8 320.4 556 319.9 555.2C318.8 553.8 319 553.8 311.2 553.6C307.1 553.5 303.8 553.4 303.5 553.2C302.6 552.9 302.2 551.9 302.2 549.9C302.2 546.8 302.2 546.8 309.3 546.6C315.5 546.4 316.1 546.4 316.9 545.4C317.5 544.8 317.6 544.7 317.6 542.7C317.7 541.1 317.6 540.5 317.4 540C316.7 538.7 316.3 538.6 309.7 538.5C305.1 538.5 303.5 538.4 303.1 538.1C301.7 537.4 301.7 533.3 303.1 532.6C303.4 532.4 305.6 532.3 310.1 532.2C317.1 532.1 317.9 532 318.9 531.2C319.8 530.4 320 529.7 319.9 527.3C319.9 524.9 319.5 524.2 318.3 523.8C317.7 523.6 314.4 523.5 305.9 523.5L294.3 523.5ZM349.9 523.7C347.8 524.6 347.8 524.6 347.8 548.2C347.8 561.1 347.7 560.8 349.1 561.7C350 562.2 361.1 562.5 365.5 562.2C378.7 561.1 386.1 551.3 383.6 538.2C382.2 530.6 376.1 525.1 367.7 523.8C365.3 523.4 350.8 523.4 349.9 523.7ZM366 532.6C370.6 533.6 373.4 537.4 373.4 542.7C373.4 546.1 372.3 548.8 370.2 550.8C368.3 552.6 367 553 362.9 553.2C360 553.3 360 553.3 359.3 552.8C358.6 552.1 358.4 550.4 358.4 541.1C358.4 533.8 358.5 533.2 359.4 532.7C360.2 532.3 364.2 532.3 366 532.6ZM366 532.6 M102 538.5L201 538.5L201 547.5L102 547.5ZM477 538.5L579 538.5L579 547.5L477 547.5ZM477 538.5 "/></svg></div>
 <script>
 // Opening 2 detik sambil aplikasi memuat. Logo ditanam di halaman supaya langsung tampil dengan warna yang benar.
@@ -292,7 +296,7 @@
     <button class="ibtn" id="btnZoom" title="Ukuran tampilan (zoom)">Aa</button>
     <button class="ibtn" id="btnReload" title="Muat ulang data">⟳</button>
     <button class="ibtn" id="btnAsumsi" title="Asumsi perhitungan">ⓘ</button>
-    <button class="ibtn" id="btnBagikan" title="Bagikan PDF laporan ke WhatsApp">Bagikan</button>
+    <button class="ibtn" id="btnBagikan" title="Share laporan mingguan rider (PDF + teks) ke WhatsApp">Share WhatsApp</button>
     <button class="ibtn" id="btnPrint" title="Cetak / Simpan PDF">⎙</button>
     <button class="ibtn" id="btnInvestorView" title="Versi Investor" style="display:none">👁</button>
     <button class="ibtn" id="btnGear" title="Pengaturan">⚙</button>
@@ -497,6 +501,13 @@
         <span style="flex:1"></span>
         <button class="btn" id="tmSalinSemua">Salin Semua (grup)</button>
       </div>
+      <div class="card" style="margin-bottom:0.9rem">
+        <h3><span>Laporan mingguan rider <span class="sub">PDF 3 halaman + teks WhatsApp, hanya cup</span></span></h3>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center">
+          <select class="inp" id="lrPekan" title="Pekan" style="max-width:15rem"></select>
+          <button class="btn pri" id="lrShare">Share WhatsApp</button><button class="btn" id="lrLihat">Unduh PDF</button><button class="btn" id="lrPdfLain">Bagikan PDF lain</button>
+        </div>
+      </div>
       <div class="kpis k4" id="kpiTarget"></div>
       <div class="g">
         <div class="card x12 tblkartu" id="tmCard">
@@ -548,7 +559,7 @@
 <div id="kartuWA"></div>
 <div id="printArea"></div>
 <script>
-const APP_VERSION = "2026-12-27-bagikan-v3.7";
+const APP_VERSION = "2026-12-27-share-rider-v3.8";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbys_3TssKzKvycmsQqI8MHg12aqUnFUpuTl8ZACXAyUrK5mnWNsaC1bmbMd1Tt8GhTl/exec";
 
 // =====================================================================
@@ -899,6 +910,7 @@ function terapkanModeJenis(){
   $("fKaryawan").style.display = inv ? "none" : "";
   $("fInvestor").style.display = inv ? "" : "none";
   $("btnInvestorView").style.display = inv ? "" : "none";
+  $("btnBagikan").style.display = inv ? "none" : "";
   const vi = inv && state.versiInvestor;
   document.querySelectorAll("nav#side button").forEach(b => b.classList.toggle("hide", vi && b.dataset.tab !== "investor" && b.dataset.tab !== "ringkasan"));
   $("btnGear").style.display = vi ? "none" : "";
@@ -2570,7 +2582,6 @@ async function pakaiPdf(file){
   $("bgNama").textContent = file.name; $("bgTeks").value = teks; $("bgKirim").disabled = false;
   $("bgMsg").textContent = teks ? "" : "PDF ini tidak membawa teks. Tulis sendiri di atas kalau perlu.";
 }
-$("btnBagikan").addEventListener("click", bukaBagikan);
 (async function terimaBagikan(){
   if(!/[?&]bagikan=/.test(location.search) || !("caches" in window)) return;
   bukaBagikan();
@@ -2579,6 +2590,202 @@ $("btnBagikan").addEventListener("click", bukaBagikan);
   const nama = decodeURIComponent(res.headers.get("X-Nama") || "Laporan.pdf");
   await pakaiPdf(new File([await res.blob()], nama, { type: "application/pdf" }));
 })();
+// ---------- Laporan mingguan rider: PDF 3 halaman + teks WhatsApp, sekali klik (hanya cup, tanpa nominal uang) ----------
+// Datanya dari getTargetMingguan. PDF digambar di HP (canvas -> JPEG -> PDF), jadi tidak ada file laporan yang disimpan di repo.
+const LR_BLN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"], LR_HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const LR_BLNP = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const lrD = s => new Date(s + "T12:00:00Z"), lrTambah = (s, n) => new Date(lrD(s).getTime() + n * 864e5).toISOString().slice(0, 10);
+const lrPendek = s => +s.slice(8) + " " + LR_BLN[+s.slice(5, 7) - 1], lrHari = s => LR_HARI[lrD(s).getUTCDay()], lrTgl = s => +s.slice(8) + "/" + +s.slice(5, 7);
+const lrPanjang = s => `${lrHari(s)}, ${+s.slice(8)} ${LR_BLNP[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+const lrN = (v, d) => (+v || 0).toLocaleString("id-ID", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const lrJml = a => a.reduce((x, y) => x + y, 0), lrPct = (a, b) => b ? (a - b) / b * 100 : null;
+const lrHariIni = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+function lrJumatTerakhir(){ let t = lrTambah(lrHariIni(), -1); while(lrD(t).getUTCDay() !== 5) t = lrTambah(t, -1); return t; }
+let LR = {}, lrTunggu = {};
+
+async function lrData(akhir, segar){
+  const W = [];
+  for(let i = 7; i >= 0; i--){ const e = lrTambah(akhir, -7 * i); W.push({ e, hari: [6,5,4,3,2,1,0].map(n => lrTambah(e, -n)) }); }
+  const kini = lrHariIni(), bulan = [...new Set(W.flatMap(w => w.hari).concat(kini).map(t => t.slice(0, 7)))];
+  const res = await Promise.all(bulan.map(b => apiGet(Object.assign({ action: "getTargetMingguan", bulan: b }, segar ? { segar: "1" } : {}))));
+  const R0 = {};
+  res.forEach(t => t.riders.forEach(r => { const o = R0[r.rider] = R0[r.rider] || { per: {} }; Object.assign(o.per, r.perHari); o.selesai = r.selesaiKerja; }));
+  const nama = Object.keys(R0), cup = (n, w) => w.hari.map(t => +R0[n].per[t] || 0), w = W[7], p = W[6];
+  const aktif = nama.filter(n => (!R0[n].selesai || R0[n].selesai >= akhir) && lrJml(cup(n, w).concat(cup(n, p)))), lain = nama.filter(n => aktif.indexOf(n) < 0);
+  const tim = x => x.hari.map(t => lrJml(nama.map(n => +R0[n].per[t] || 0)));
+  const bk = res[bulan.indexOf(kini.slice(0, 7))];
+  const target = bk.riders.filter(r => aktif.indexOf(r.rider) >= 0).map(r => {
+    const jual = Object.keys(r.perHari).filter(t => +r.perHari[t] > 0), rata = jual.length ? lrJml(jual.map(t => +r.perHari[t])) / jual.length : 0;
+    let t = r.perHari[kini] === undefined ? kini : lrTambah(kini, 1), sisa = 0; if(t < r.start) t = r.start;
+    for(; t <= r.end; t = lrTambah(t, 1)) if(!r.libur[t]) sisa++;
+    const ph = T => r.total >= T ? 0 : sisa ? Math.ceil((T - r.total) / sisa) : null;
+    return { nama: r.rider, total: r.total, rata, sisa, ph1: ph(1000), ph2: ph(2000), proyeksi: Math.round(r.total + rata * sisa) };
+  });
+  return { W, w, p, aktif, lain, cup, tim, target, kini };
+}
+function lrOlah(d){
+  const a = d.tim(d.w), b = d.tim(d.p), A = lrJml(a), B = lrJml(b), c = lrPct(A, B), top = a.indexOf(Math.max(...a));
+  const rk = d.aktif.map(n => { const v = d.cup(n, d.w), q = d.cup(n, d.p); return { n, v, q, V: lrJml(v), Q: lrJml(q), hari: v.filter(x => x > 0).length }; });
+  const urut = rk.slice().sort((x, y) => y.V - x.V);
+  const ubah = c === null ? "" : Math.abs(c) < 0.5 ? "sama dengan pekan lalu" : `${c > 0 ? "naik" : "turun"} ${lrN(Math.abs(c))}% dari pekan lalu`;
+  return { a, b, A, B, c, top, rk, urut, ubah };
+}
+function lrTeks(d, o){
+  const h = d.w.hari;
+  return ["*Laporan Mingguan Tim Jeda.co*", `${lrHari(h[0])} ${lrPendek(h[0])} - ${lrHari(h[6])} ${lrPendek(h[6])} ${h[6].slice(0, 4)}`, "",
+    `*Total tim:* ${lrN(o.A)} cup${o.ubah ? ` (${o.ubah})` : ""}`, `*Hari paling ramai:* ${lrHari(h[o.top])} ${lrPendek(h[o.top])}, ${lrN(o.a[o.top])} cup`, "", "*Cup per rider*",
+    ...o.urut.map(r => `${r.n} ${lrN(r.V)} cup (${r.hari} hari jualan)`), "", "Rincian per hari dan 8 pekan terakhir ada di PDF. Terima kasih, semangat untuk pekan ini."].join("\n");
+}
+
+const LRC = { hijau: "#627427", tua: "#3F4D17", h2: "#A9B97A", h3: "#E8EDD9", bg: "#F7F8F3", garis: "#E5E7EB", abu: "#6B7280", teks: "#1F2A1A", merah: "#C2410C" };
+const LR_PALET = ["#627427", "#C2410C", "#1D5FA8", "#7C3AED", "#B45309", "#0F766E"];
+function lrKanvas(){
+  const cv = document.createElement("canvas"); cv.width = 1684; cv.height = 1190;
+  const x = cv.getContext("2d"); x.scale(2, 2); x.fillStyle = "#fff"; x.fillRect(0, 0, 842, 595);
+  const g = { cv, x };
+  g.t = (s, px, py, o) => { o = o || {}; x.font = `${o.w || 400} ${o.s || 10}px ${o.f || "Inter"}, Inter, system-ui, sans-serif`; x.fillStyle = o.c || LRC.teks; x.textAlign = o.a || "left"; x.textBaseline = "alphabetic"; x.fillText(String(s), px, py, o.max); };
+  g.kotak = (a, b, c, d, w) => { x.fillStyle = w; x.fillRect(a, b, c, d); };
+  g.garis = (a, b, c, d, w, l, dash) => { x.strokeStyle = w; x.lineWidth = l || 0.6; x.setLineDash(dash || []); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.setLineDash([]); };
+  // Teks panjang dibungkus. Mengembalikan posisi y berikutnya.
+  g.p = (s, px, py, lebar, o) => { o = o || {}; const lh = (o.s || 10) * 1.4; x.font = `${o.w || 400} ${o.s || 10}px Inter, system-ui, sans-serif`; let br = "";
+    const baris = []; String(s).split(" ").forEach(k => { const c = br ? br + " " + k : k; if(br && x.measureText(c).width > lebar){ baris.push(br); br = k; } else br = c; }); baris.push(br);
+    baris.forEach(b => { g.t(b, px, py, o); py += lh; }); return py; };
+  g.ubah = (a, b, px, py, s) => { const c = lrPct(a, b); if(c === null) return g.t(a ? "baru" : "–", px, py, { a: "right", c: LRC.abu, s }); if(Math.abs(c) < 0.5) return g.t("sama", px, py, { a: "right", c: LRC.abu, s }); g.t(`${c > 0 ? "▲" : "▼"} ${lrN(Math.abs(c))}%`, px, py, { a: "right", c: c > 0 ? LRC.hijau : LRC.merah, s }); };
+  // Tabel: kolom {l, w}, sel = teks atau fungsi(xKanan, y). Kolom pertama rata kiri.
+  g.tabel = (y, kol, baris, o) => { o = o || {}; const M = 42, tot = lrJml(kol.map(k => k.w)), CW = 758, rh = o.rh || 19, hh = kol.some(k => k.l2) ? 29 : 20;
+    g.kotak(M, y, CW, hh, LRC.hijau); let px = M;
+    const pos = kol.map((k, i) => { const w = k.w / tot * CW, q = i ? px + w - 6 : px + 6; px += w; return q; });
+    kol.forEach((k, i) => { const op = { a: i ? "right" : "left", c: "#fff", w: 600, s: 9.5 }; if(k.l2){ g.t(k.l, pos[i], y + 12.5, op); g.t(k.l2, pos[i], y + 24, op); } else g.t(k.l, pos[i], y + hh / 2 + 3.5, op); });
+    y += hh;
+    baris.forEach((r, j) => { const akhir = o.total && j === baris.length - 1; if(akhir || j % 2) g.kotak(M, y, CW, rh, akhir ? LRC.h3 : LRC.bg); g.garis(M, y + rh, M + CW, y + rh, LRC.garis);
+      r.forEach((s, i) => { if(typeof s === "function") s(pos[i], y + rh / 2 + 3.6); else g.t(s, pos[i], y + rh / 2 + 3.6, { a: i ? "right" : "left", w: akhir || !i || (o.tebal || []).indexOf(i) >= 0 ? 600 : 400 }); }); y += rh; });
+    return y; };
+  // Batang berpasangan (pekan lalu vs pekan ini) per hari
+  g.batang = (px, py, w, h, lab, kini, lalu, mx, s) => { const dx = w / lab.length, bw = dx * 0.36; g.garis(px, py + h, px + w, py + h, "#9CA3AF");
+    lab.forEach((l, i) => { const cx = px + dx * (i + 0.5); [[lalu[i], cx - bw, LRC.h3, LRC.abu, 400], [kini[i], cx, LRC.hijau, LRC.teks, 700]].forEach(([v, bx, wr, tc, wt]) => { if(!v) return; const t = v / mx * h; g.kotak(bx, py + h - t, bw, t, wr); if(wr === LRC.h3){ x.strokeStyle = LRC.h2; x.lineWidth = 0.6; x.strokeRect(bx, py + h - t, bw, t); } g.t(lrN(v), bx + bw / 2, py + h - t - 2.5, { a: "center", s, c: tc, w: wt }); }); g.t(l, cx, py + h + 11, { a: "center", s: 9, c: LRC.abu }); }); };
+  return g;
+}
+function lrHalaman(d, o, logo){
+  const h = d.w.hari, M = 42, hal = [];
+  const baru = (judul, sub) => { const g = lrKanvas(); hal.push(g); g.kotak(0, 0, 842, 42, LRC.hijau); if(logo) g.x.drawImage(logo, M, 5, 31 * logo.width / logo.height, 31);
+    g.t("Laporan Mingguan Tim Jeda.co", M + 40, 26, { s: 12.5, w: 600, c: "#fff", f: "Poppins" }); g.t(`${lrPanjang(h[0])} – ${lrPanjang(h[6])}`, 800, 26, { a: "right", c: "#fff" });
+    g.t(`Data per ${lrPanjang(d.kini)} · hanya penjualan rider`, M, 577, { s: 8.5, c: LRC.abu }); g.t("Halaman " + hal.length, 800, 577, { a: "right", s: 8.5, c: LRC.abu });
+    g.t(judul, M, 68, { s: 16, w: 700, c: LRC.tua, f: "Poppins" }); g.t(sub, M, 83, { c: LRC.abu }); return g; };
+  const sub = (g, s, px, py) => g.t(s, px, py, { s: 12, w: 600, c: LRC.tua, f: "Poppins" });
+  const strip = v => v ? lrN(v) : "–", NL = " Rider lain = rider yang sekarang sudah tidak berjualan.", labH = h.map(t => lrHari(t).slice(0, 3));
+
+  // 1. Ringkasan + penjualan per karyawan
+  let g = baru("Penjualan per karyawan", `Cup = cup + cookies + cup gratis kartu stamp. Dibandingkan pekan lalu (${lrPendek(d.p.hari[0])}–${lrPendek(d.p.hari[6])}).`);
+  const ring = lrRingkasan(d, o); let y = 107; const x0 = g.x; x0.font = "400 10px Inter";
+  const kot = 14 + 14 * ring.length; g.kotak(M, 92, 758, kot, LRC.h3); ring.forEach(s => { g.t("•", M + 9, y); g.t(s, M + 19, y, { max: 730 }); y += 14; }); y = 92 + kot + 9;
+  const jl = lrJml(d.lain.map(n => lrJml(d.cup(n, d.w)))), jq = lrJml(d.lain.map(n => lrJml(d.cup(n, d.p))));
+  const bar = o.rk.map(r => [r.n, ...r.v.map(strip), lrN(r.V), strip(r.Q), (a, b) => g.ubah(r.V, r.Q, a, b), r.hari + "/7", r.hari ? lrN(r.V / r.hari, 1) : "–"]);
+  if(jl || jq) bar.push(["Rider lain", ...h.map((t, i) => strip(lrJml(d.lain.map(n => d.cup(n, d.w)[i])))), strip(jl), strip(jq), "", "", ""]);
+  bar.push(["Total", ...o.a.map(v => lrN(v)), lrN(o.A), lrN(o.B), (a, b) => g.ubah(o.A, o.B, a, b), "", ""]);
+  y = g.tabel(y, [{ l: "Karyawan", w: 15 }, ...h.map((t, i) => ({ l: labH[i], l2: lrTgl(t), w: 5.6 })), { l: "Total", l2: "cup", w: 7 }, { l: "Pekan", l2: "lalu", w: 7 }, { l: "vs pekan", l2: "lalu", w: 9 }, { l: "Hari", l2: "jualan", w: 7.5 }, { l: "Rata²", l2: "/ hari", w: 8 }], bar, { total: true, tebal: [8] });
+  g.t("“–” = tidak jualan di hari itu." + (jl || jq ? NL : ""), M, y + 12, { s: 8.5, c: LRC.abu }); y += 32;
+  sub(g, "Cup pekan ini vs pekan lalu", M, y); sub(g, "Tren cup 8 pekan", 436, y);
+  const by = y + 12, bh = 535 - by, mxr = Math.max(1, ...o.rk.map(r => Math.max(r.V, r.Q))), rh = bh / Math.max(1, o.rk.length);
+  o.rk.forEach((r, i) => { const yy = by + i * rh, t = Math.min(13, rh * 0.38), sk = v => v / mxr * 235; g.t(r.n, M + 78, yy + rh / 2 + 3, { a: "right", s: 9.5 });
+    g.kotak(M + 84, yy + rh / 2 - t, sk(r.Q), t, LRC.h3); g.x.strokeStyle = LRC.h2; g.x.lineWidth = 0.6; g.x.strokeRect(M + 84, yy + rh / 2 - t, sk(r.Q), t); g.kotak(M + 84, yy + rh / 2, sk(r.V), t, LRC.hijau);
+    g.t(lrN(r.Q), M + 88 + sk(r.Q), yy + rh / 2 - t / 2 + 3, { s: 8.5, c: LRC.abu }); g.t(lrN(r.V), M + 88 + sk(r.V), yy + rh / 2 + t / 2 + 3.4, { s: 9, w: 700 }); });
+  g.kotak(M + 84, 545, 9, 8, LRC.h3); g.x.strokeRect(M + 84, 545, 9, 8); g.t("Pekan lalu", M + 97, 552, { s: 8.5 }); g.kotak(M + 154, 545, 9, 8, LRC.hijau); g.t("Pekan ini", M + 167, 552, { s: 8.5 });
+  const hist = n => d.W.map(w => lrJml(d.cup(n, w))), mxt = Math.max(1, ...o.rk.flatMap(r => hist(r.n))) * 1.08, tx = i => 466 + i * 44, ty = v => by + 8 + (bh - 18) * (1 - v / mxt), lg = Math.ceil(mxt / 4 / 25) * 25;
+  for(let v = 0; v <= mxt; v += lg){ g.garis(462, ty(v), 784, ty(v), LRC.garis); g.t(lrN(v), 457, ty(v) + 3, { a: "right", s: 8.5, c: LRC.abu }); }
+  d.W.forEach((w, i) => g.t(lrTgl(w.hari[0]), tx(i), by + bh + 3, { a: "center", s: 8.5, c: LRC.abu }));
+  const ujung = []; let lx = 462;
+  o.rk.forEach((r, i) => { const v = hist(r.n), wr = LR_PALET[i % 6], c = g.x; let mulai = v.findIndex(z => z > 0); if(mulai < 0) return; c.strokeStyle = wr; c.lineWidth = 1.8; c.beginPath(); v.forEach((z, k) => { if(k < mulai) return; k === mulai ? c.moveTo(tx(k), ty(z)) : c.lineTo(tx(k), ty(z)); }); c.stroke();
+    v.forEach((z, k) => { if(k < mulai) return; c.fillStyle = wr; c.beginPath(); c.arc(tx(k), ty(z), 2.2, 0, 7); c.fill(); }); ujung.push({ y: ty(v[7]), v: v[7], wr });
+    g.kotak(lx, 547, 9, 3, wr); g.t(r.n, lx + 12, 552, { s: 8.5 }); lx += 20 + c.measureText(r.n).width; });
+  ujung.sort((a, b) => a.y - b.y).forEach((u, i) => { if(i && u.y - ujung[i - 1].y < 9) u.y = ujung[i - 1].y + 9; g.t(lrN(u.v), tx(7) + 6, u.y + 3, { s: 9, w: 600, c: u.wr }); });
+
+  // 2. Harian per rider + histori 8 pekan
+  g = baru("Perbandingan harian & histori 8 pekan", "Hijau tua = pekan ini, hijau muda = pekan lalu di hari yang sama");
+  const jb = o.rk.length + 2 + 1, tinggiTabel = 20 + jb * 18 + 40, kol = o.rk.length <= 4 ? 2 : 3, brs = Math.max(1, Math.ceil(o.rk.length / kol)), sel = (560 - 92 - tinggiTabel) / brs, lb = 758 / kol, mxh = Math.max(1, ...o.rk.flatMap(r => r.v.concat(r.q)));
+  o.rk.forEach((r, i) => { const px = M + (i % kol) * lb, py = 98 + Math.floor(i / kol) * sel; g.t(`${r.n}: ${lrN(r.V)} cup` + (r.Q ? ` (pekan lalu ${lrN(r.Q)})` : ""), px, py + 8, { s: 10.5, w: 600, c: LRC.tua }); g.batang(px, py + 24, lb - 22, sel - 46, labH, r.v, r.q, mxh, 8.5); });
+  y = 98 + brs * sel + 8; sub(g, "Histori 8 pekan", M, y);
+  const rata = v => { const z = v.filter(Boolean); return z.length ? lrN(lrJml(z) / z.length) : "–"; }, hl = d.W.map(w => lrJml(d.lain.map(n => lrJml(d.cup(n, w))))), ht = d.W.map(w => lrJml(d.tim(w)));
+  const bh2 = o.rk.map(r => [r.n, ...hist(r.n).map(strip), rata(hist(r.n))]); if(hl.some(Boolean)) bh2.push(["Rider lain", ...hl.map(strip), rata(hl)]); bh2.push(["Total", ...ht.map(v => lrN(v)), rata(ht)]);
+  y = g.tabel(y + 7, [{ l: "Cup per pekan", w: 14 }, ...d.W.map(w => ({ l: lrTgl(w.hari[0]) + "–" + lrTgl(w.e), w: 9.6 })), { l: "Rata²", w: 7 }], bh2, { total: true, rh: 18 });
+  g.t("Rata² dihitung dari pekan yang ada penjualannya." + (hl.some(Boolean) ? NL : ""), M, y + 12, { s: 8.5, c: LRC.abu });
+
+  // 3. Progres target
+  g = baru(`Progres target ${LR_BLNP[+d.kini.slice(5, 7) - 1]} ${d.kini.slice(0, 4)}`, `Target harian = sisa cup ÷ sisa hari kerja mulai hari ini (${lrPendek(d.kini)}) sampai akhir periode.`);
+  const ph = v => v === 0 ? "tercapai" : v === null ? "–" : lrN(v);
+  y = g.tabel(94, [{ l: "Rider", w: 14 }, { l: "Cup", l2: "terkumpul", w: 11 }, { l: "Rata² per", l2: "hari jualan", w: 12 }, { l: "Sisa hari", l2: "kerja", w: 10 }, { l: "Target/hari", l2: "ke 1.000", w: 12 }, { l: "Target/hari", l2: "ke 2.000", w: 12 }, { l: "Proyeksi", l2: "akhir bulan", w: 12 }, { l: "Prediksi", w: 14 }],
+    d.target.map(r => { const q = r.proyeksi; return [r.nama, lrN(r.total), lrN(r.rata, 1), r.sisa, ph(r.ph1), ph(r.ph2), lrN(q), (a, b) => g.t(q >= 2000 ? "Tembus 2.000" : q >= 1000 ? "Tembus 1.000" : q >= 800 ? "Perlu dikejar" : "Belum tercapai", a, b, { a: "right", c: q >= 1000 ? LRC.hijau : LRC.merah, w: 600 })]; }), { tebal: [4] });
+  const gy = y + 34, gs = v => 130 + v / 2150 * 650, gr = Math.min(44, (520 - gy) / Math.max(1, d.target.length));
+  [0, 500, 1500].forEach(v => { g.garis(gs(v), gy, gs(v), gy + gr * d.target.length, LRC.garis); g.t(lrN(v), gs(v), gy + gr * d.target.length + 13, { a: "center", s: 9, c: LRC.abu }); });
+  d.target.forEach((r, i) => { const yy = gy + i * gr + gr * 0.2, t = gr * 0.6, z = Math.min(2150, r.proyeksi); g.t(r.nama, 122, yy + t / 2 + 3.5, { a: "right" }); g.kotak(gs(0), yy, gs(2000) - gs(0), t, "#F3F4F6"); g.kotak(gs(0), yy, gs(z) - gs(0), t, "#CFDAAE"); g.kotak(gs(0), yy, gs(Math.min(2150, r.total)) - gs(0), t, LRC.hijau); });
+  [1000, 2000].forEach(v => { g.garis(gs(v), gy - 4, gs(v), gy + gr * d.target.length, LRC.merah, 1.2, [4, 3]); g.t(lrN(v) + " cup", gs(v), gy - 9, { a: "center", s: 9, c: LRC.merah, w: 600 }); });
+  d.target.forEach((r, i) => { const s = `sekarang ${lrN(r.total)} · proyeksi ${lrN(r.proyeksi)}`, yy = gy + i * gr + gr / 2; let px = gs(Math.min(2150, Math.max(r.proyeksi, r.total))) + 6; g.x.font = "400 9px Inter"; const l = g.x.measureText(s).width; if(px + l > 798) px = 798 - l; g.kotak(px - 2, yy - 7, l + 4, 14, "#fff"); g.t(s, px, yy + 3.2, { s: 9 }); });
+  g.t("Hijau tua = sudah terkumpul, hijau muda = proyeksi. Proyeksi = cup terkumpul + rata-rata cup per hari jualan × sisa hari kerja.", M, gy + gr * d.target.length + 32, { s: 8.5, c: LRC.abu });
+  return hal.map(z => z.cv);
+}
+function lrRingkasan(d, o){
+  const h = d.w.hari, sepi = o.a.indexOf(Math.min(...o.a)), t = o.urut[0], R = [];
+  R.push(`Total tim ${lrN(o.A)} cup${o.ubah ? ", " + o.ubah + ` (${lrN(o.B)} cup)` : ""}. Paling ramai ${lrHari(h[o.top])} ${lrPendek(h[o.top])} (${lrN(o.a[o.top])} cup), paling sepi ${lrHari(h[sepi])} ${lrPendek(h[sepi])} (${lrN(o.a[sepi])} cup).`);
+  const naik = o.rk.filter(r => r.Q && r.V > r.Q).map(r => r.n), turun = o.rk.filter(r => r.V < r.Q).map(r => r.n);
+  if(t) R.push(`Cup terbanyak: ${t.n} (${lrN(t.V)} cup).` + (naik.length ? ` Naik dari pekan lalu: ${naik.join(", ")}.` : "") + (turun.length ? ` Turun dari pekan lalu: ${turun.join(", ")}.` : ""));
+  const on = d.target.filter(r => r.proyeksi >= 1000);
+  if(on.length) R.push(`Target ${LR_BLNP[+d.kini.slice(5, 7) - 1]}: ` + on.map(r => r.total >= 1000 ? `${r.nama} sudah tembus 1.000 cup (${lrN(r.total)})` : `${r.nama} tinggal ${lrN(1000 - r.total)} cup lagi ke 1.000`).join(", ") + ".");
+  return R;
+}
+// PDF sederhana: tiap halaman A4 landscape berisi satu gambar JPEG.
+async function lrPdf(kanvas, judul){
+  const enc = new TextEncoder(), bagian = [], xref = []; let pos = 0;
+  const tulis = b => { const u = typeof b === "string" ? enc.encode(b) : b; bagian.push(u); pos += u.length; }, obj = (i, s) => { xref[i] = pos; tulis(`${i} 0 obj\n${s}\nendobj\n`); };
+  tulis("%PDF-1.4\n"); const n = kanvas.length;
+  obj(1, "<</Type/Catalog/Pages 2 0 R>>"); obj(2, `<</Type/Pages/Count ${n}/Kids[${kanvas.map((_, i) => 4 + i * 3 + " 0 R").join(" ")}]>>`); obj(3, `<</Title(${judul.replace(/[()\\]/g, "")})/Author(Jeda.co)>>`);
+  for(let i = 0; i < n; i++){
+    const c = kanvas[i], jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/jpeg", 0.92))).arrayBuffer()), a = 4 + i * 3, isi = "q 842 0 0 595 0 0 cm /G Do Q";
+    obj(a, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</G ${a + 2} 0 R>>>>/Contents ${a + 1} 0 R>>`); obj(a + 1, `<</Length ${isi.length}>>\nstream\n${isi}\nendstream`);
+    xref[a + 2] = pos; tulis(`${a + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); tulis(jpg); tulis("\nendstream\nendobj\n");
+  }
+  const mulai = pos, jml = 4 + n * 3;
+  tulis(`xref\n0 ${jml}\n0000000000 65535 f \n` + Array.from({ length: jml - 1 }, (_, i) => String(xref[i + 1]).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<</Size ${jml}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${mulai}\n%%EOF\n`);
+  return new Blob(bagian, { type: "application/pdf" });
+}
+function siapkanRider(akhir, segar){
+  if(!segar && LR[akhir] && LR[akhir].hari === lrHariIni() && Date.now() - LR[akhir].jam < 15 * 6e4) return Promise.resolve(LR[akhir]);
+  if(lrTunggu[akhir]) return lrTunggu[akhir];
+  return lrTunggu[akhir] = (async () => {
+    const d = await lrData(akhir, segar), o = lrOlah(d);
+    if(!o.A) throw new Error("Belum ada penjualan rider di pekan ini.");
+    const logo = await new Promise(r => { const g = new Image(); g.onload = () => r(g); g.onerror = () => r(null); g.src = "logo-j.png"; });
+    if(document.fonts) await Promise.race([Promise.all(["400 10px Inter", "600 10px Inter", "700 10px Inter", "600 12px Poppins", "700 16px Poppins"].map(f => document.fonts.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+    const judul = `Laporan_Mingguan_Tim_Jeda_${d.w.hari[0]}_sd_${akhir}`;
+    return LR[akhir] = { file: new File([await lrPdf(lrHalaman(d, o, logo), judul)], judul + ".pdf", { type: "application/pdf" }), teks: lrTeks(d, o), jam: Date.now(), hari: lrHariIni() };
+  })().finally(() => { delete lrTunggu[akhir]; });
+}
+let lrToastT = null;
+function lrPesan(s, lama){ $("lrToast").textContent = s; $("lrToast").classList.toggle("on", !!s); clearTimeout(lrToastT); if(s && !lama) lrToastT = setTimeout(() => $("lrToast").classList.remove("on"), 6000); }
+async function shareRider(akhir){
+  try{
+    let L = LR[akhir]; const siap = L && L.hari === lrHariIni() && Date.now() - L.jam < 15 * 6e4;
+    if(!siap){ lrPesan("Menyiapkan laporan rider...", true); L = await siapkanRider(akhir); }
+    const data = { files: [L.file], text: L.teks };
+    if(!navigator.canShare || !navigator.canShare(data)){ lrPesan("Browser ini belum mendukung share PDF. Buka Jeda Report di Chrome Android."); return; }
+    if(navigator.clipboard) navigator.clipboard.writeText(L.teks).catch(() => {});
+    lrPesan(""); await navigator.share(data);
+  }catch(e){
+    if(e.name === "AbortError") return;
+    // Browser hanya mengizinkan share tepat setelah klik. Kalau penyiapan terlalu lama, minta satu klik lagi.
+    lrPesan(e.name === "NotAllowedError" ? "Laporan sudah siap. Klik Share WhatsApp sekali lagi." : "Gagal: " + e.message);
+  }
+}
+$("btnBagikan").addEventListener("click", () => shareRider(lrJumatTerakhir()));
+$("lrPekan").innerHTML = Array.from({ length: 8 }, (_, i) => lrTambah(lrJumatTerakhir(), -7 * i)).map(e => `<option value="${e}">${lrPendek(lrTambah(e, -6))} – ${lrPendek(e)} ${e.slice(0, 4)}</option>`).join("");
+$("lrShare").addEventListener("click", () => shareRider($("lrPekan").value));
+$("lrLihat").addEventListener("click", async () => {
+  try{ lrPesan("Menyiapkan laporan rider...", true); const L = await siapkanRider($("lrPekan").value); lrPesan(""); const u = URL.createObjectURL(L.file), a = document.createElement("a"); a.href = u; a.download = L.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
+  catch(e){ lrPesan("Gagal: " + e.message); }
+});
+$("lrPdfLain").addEventListener("click", bukaBagikan);
+$("btnReload").addEventListener("click", () => { LR = {}; });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && state.jenis !== "Investor") siapkanRider(lrJumatTerakhir()).catch(() => {}); });
+// Disiapkan diam-diam setelah aplikasi terbuka, supaya klik pertama langsung membuka menu share.
+setTimeout(() => { if(state.jenis !== "Investor") siapkanRider(lrJumatTerakhir()).catch(() => {}); }, 2500);
 // ---------- Update otomatis (sama di semua aplikasi Jeda) ----------
 // Cek versi baru saat app dibuka, saat kembali dari background, dan tiap 10 menit.
 // Kalau sedang ada isian yang diketik, app TIDAK dimuat ulang sendiri: muncul tombol "Perbarui".

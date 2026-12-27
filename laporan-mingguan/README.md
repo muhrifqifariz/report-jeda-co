@@ -9,8 +9,8 @@ tabel persediaan) dari `Code.gs.txt` repo data-penjualan-jeda-co, dijalankan di 
 (`emu.js`, hanya membaca snapshot — tidak menulis ke Sheet). Jumlah per pekan untuk bulan penuh dicek
 otomatis terhadap angka bulanan Jeda Report; hasil cek ada di halaman terakhir PDF.
 
-`run.sh` juga membuat `Rekap_Penjualan_Tim_Jeda_*.pdf` untuk karyawan (hanya cup, tanpa nominal uang:
-pekan ini, per hari vs pekan lalu, 8 pekan terakhir, progres 1.000 cup). Tiap PDF membawa teks WhatsApp di
+`run.sh` juga membuat `Laporan_Mingguan_Tim_Jeda_*.pdf` untuk karyawan (hanya cup, tanpa nominal uang:
+susunannya mengikuti laporan owner: 3 halaman: ringkasan singkat + per karyawan, harian + histori 8 pekan, target). Tiap PDF membawa teks WhatsApp di
 Keywords (`JEDAWA:<base64>`, dibuat `teks_wa.py`, juga ditulis ke file .txt), dibaca tombol Bagikan di Jeda Report.
 
 ```

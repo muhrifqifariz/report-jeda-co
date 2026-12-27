@@ -1,7 +1,8 @@
 # Bangun PDF "Rekap Penjualan Tim" (untuk karyawan): hanya jumlah cup, TANPA nominal uang.
 import sys, os
+import math
 from metrics import *
-from teks_wa import titip, teks_tim, cup_tim, urut_rider
+from teks_wa import titip, teks_tim, cup_tim
 import charts as C
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
@@ -24,14 +25,15 @@ HIJAU, HTUA, H3, BG2, GARIS, ABU, TEKS = hx('#627427'), hx('#3F4D17'), hx('#E8ED
 P = ParagraphStyle('p', fontName='F', fontSize=11, leading=14.5, textColor=TEKS)
 def st_(n, **k): return ParagraphStyle(n, parent=k.pop('parent', P), **k)
 H1 = st_('h1', fontName='FX', fontSize=17, leading=21, textColor=HTUA, spaceAfter=2)
-SUB = st_('sub', fontSize=10.5, leading=13.5, textColor=ABU, spaceAfter=8)
+SUB = st_('sub', fontSize=10, leading=13, textColor=ABU, spaceAfter=8)
 H2S = st_('h2', fontName='FB', fontSize=12.5, leading=16, textColor=HTUA, spaceBefore=6, spaceAfter=4)
-TC = st_('tc', fontSize=11, leading=13.5); TCR = st_('tcr', parent=TC, alignment=TA_RIGHT)
+TC = st_('tc', fontSize=10, leading=12.5); TCR = st_('tcr', parent=TC, alignment=TA_RIGHT)
 TH = st_('th', parent=TC, fontName='FB', textColor=colors.white); THR = st_('thr', parent=TH, alignment=TA_RIGHT)
-NOTE = st_('note', fontSize=9.5, leading=12, textColor=ABU)
+BUL = st_('bul', leftIndent=12, bulletIndent=0, spaceAfter=3.5)
+NOTE = st_('note', fontSize=9, leading=11.5, textColor=ABU)
 
 d = load(src); W = d['weeks']; w, p = W[-1], W[-2]
-aktif = urut_rider(d, w); lain = [n for n in d['rider'] if n not in aktif]
+aktif = list(d['riderAktif']); lain = [n for n in d['rider'] if n not in aktif]
 RN = {n: rider_minggu(d, n, w) for n in d['rider']}; RP = {n: rider_minggu(d, n, p) for n in d['rider']}
 hari_w = [x for x in d['hariList'] if w['s'] <= x <= w['e']]; hari_p = [x for x in d['hariList'] if p['s'] <= x <= p['e']]
 tim_w = [sum(RN[n]['per'][x] for n in d['rider']) for x in hari_w]; tim_p = [sum(RP[n]['per'][x] for n in d['rider']) for x in hari_p]
@@ -49,7 +51,7 @@ def chg(a, b):
 
 def tabel(data, widths, total=False):
     rows = [[Paragraph(str(c), (TH if j == 0 else THR) if i == 0 else (TC if j == 0 else TCR)) for j, c in enumerate(r)] for i, r in enumerate(data)]
-    s = [('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('LEFTPADDING', (0, 0), (-1, -1), 5),
+    s = [('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('TOPPADDING', (0, 0), (-1, -1), 3.2), ('BOTTOMPADDING', (0, 0), (-1, -1), 3.2), ('LEFTPADDING', (0, 0), (-1, -1), 5),
          ('RIGHTPADDING', (0, 0), (-1, -1), 5), ('LINEBELOW', (0, 0), (-1, -1), 0.4, GARIS), ('BACKGROUND', (0, 0), (-1, 0), HIJAU)]
     s += [('BACKGROUND', (0, i), (-1, i), BG2) for i in range(2, len(rows), 2)]
     if total: s.append(('BACKGROUND', (0, -1), (-1, -1), H3))
@@ -60,72 +62,77 @@ def img(nama, wpt):
 def dua(a, b):
     t = Table([[a, b]], colWidths=[CW / 2] * 2); t.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 8)])); return t
 
-lab = [f"{hari_singkat(x)} {D(x).day}/{D(x).month}" for x in hari_w]
-C.cup_harian(lab, tim_w, tim_p, TMP + '/tim_hari.png')
-C.rider_bar(aktif, [RN[n]['cup'] for n in aktif], [RP[n]['cup'] for n in aktif], TMP + '/tim_rider.png', h=2.25, xlab='cup')
-C.cup_pekan(W, hist_tim, TMP + '/tim_pekan.png')
+
+# ---- target: rata-rata & proyeksi memakai hari jualan (rider yang baru mulai tidak dirugikan)
+raw = {r['rider']: r for r in d['tmKini']['riders']}
+TG = []
+for r in target_bulan(d):
+    hj = [v for v in raw[r['rider']]['perHari'].values() if v]
+    r['rata'] = sum(hj) / len(hj) if hj else 0; r['proyeksi'] = round(r['total'] + r['rata'] * r['sisa_hari']); TG.append(r)
+bl = D(d['hariIni']); bulan = f"{BULAN_P[bl.month - 1]} {bl.year}"
+hr = sorted(zip(hari_w, tim_w), key=lambda kv: kv[1]); sepi, ramai = hr[0], hr[-1]
+nh = lambda x: f"{HARI[D(x).weekday()]} {tgl_pendek(x)}"
+top = max(aktif, key=lambda n: RN[n]['cup'])
+
+# ---- temuan & saran (tanpa nominal uang)
+c = pct(tot_w, tot_p) or 0
+naik = [n for n in aktif if RP[n]['cup'] and RN[n]['cup'] > RP[n]['cup']]; turun = [n for n in aktif if RN[n]['cup'] < RP[n]['cup']]
+on = [r for r in TG if r['proyeksi'] >= 1000]
+
+# ---- grafik
+C.rider_bar(aktif, [RN[n]['cup'] for n in aktif], [RP[n]['cup'] for n in aktif], TMP + '/tim_rider.png')
 C.rider_tren(W, hist, TMP + '/tim_tren.png')
 C.rider_harian(aktif, [hari_singkat(x) for x in hari_w], {n: list(RN[n]['per'].values()) for n in aktif}, {n: list(RP[n]['per'].values()) for n in aktif}, TMP + '/tim_rider_hari.png')
+C.target(TG, TMP + '/tim_target.png', labels=('1.000 cup', '2.000 cup'))
 
 PW, PH = landscape(A4); M = 15 * mm; CW = PW - 2 * M
 def header(c, doc):
     c.saveState()
     c.setFillColor(HIJAU); c.rect(0, PH - 15 * mm, PW, 15 * mm, stroke=0, fill=1)
     c.drawImage(logo, M, PH - 13 * mm, height=11 * mm, width=11 * mm * 247 / 256, mask='auto')
-    c.setFillColor(colors.white); c.setFont('FB', 12); c.drawString(M + 15 * mm, PH - 9.3 * mm, 'Rekap Penjualan Tim Jeda.co')
+    c.setFillColor(colors.white); c.setFont('FB', 12); c.drawString(M + 15 * mm, PH - 9.3 * mm, 'Laporan Mingguan Tim Jeda.co')
     c.setFont('F', 10); c.drawRightString(PW - M, PH - 9.3 * mm, periode)
-    c.setFillColor(ABU); c.setFont('F', 8.5); c.drawString(M, 8 * mm, 'Cup = cup + cookies + cup gratis kartu stamp'); c.drawRightString(PW - M, 8 * mm, f'Halaman {doc.page}')
+    c.setFillColor(ABU); c.setFont('F', 8.5); c.drawString(M, 8 * mm, f"Data per {tgl_panjang(d['hariIni'])} · hanya penjualan rider"); c.drawRightString(PW - M, 8 * mm, f'Halaman {doc.page}')
     c.restoreState()
-doc = BaseDocTemplate(out, pagesize=landscape(A4), leftMargin=M, rightMargin=M, title=f"Rekap Penjualan Tim Jeda.co {w['s']} s.d. {w['e']}", author='Jeda.co', keywords=titip(teks_tim(d)))
+doc = BaseDocTemplate(out, pagesize=landscape(A4), leftMargin=M, rightMargin=M, title=f"Laporan Mingguan Tim Jeda.co {w['s']} s.d. {w['e']}", author='Jeda.co', keywords=titip(teks_tim(d)))
 doc.addPageTemplates([PageTemplate(id='p', frames=[Frame(M, 14 * mm, CW, PH - 35 * mm, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)], onPage=header)])
 st = []
+NL = 'Rider lain = rider yang sekarang sudah tidak berjualan.'
 
-# ---- 1. Pekan ini
-i_top = max(range(7), key=lambda i: tim_w[i]); n_top = aktif[0]
-st += [Paragraph('Penjualan pekan ini', H1), Paragraph(f"Dibandingkan pekan lalu ({p['label']})", SUB)]
-def kpi(a, b, c): return [Paragraph(a, st_('a', fontSize=10, leading=12, textColor=ABU)), Paragraph(b, st_('b', fontName='FX', fontSize=18, leading=22, textColor=HTUA)), Paragraph(c, st_('c', fontSize=10, leading=12.5))]
-k = Table([[kpi('Total tim', f'{angka(tot_w)} cup', f'{chg(tot_w, tot_p)} dari {angka(tot_p)} cup'), kpi('Rata-rata per hari', f'{angka(tot_w / 7)} cup', f'pekan lalu {angka(tot_p / 7)} cup'),
-            kpi('Hari paling ramai', f"{HARI[D(hari_w[i_top]).weekday()]}", f'{tgl_pendek(hari_w[i_top])}, {angka(tim_w[i_top])} cup'), kpi('Cup terbanyak', n_top, f"{angka(RN[n_top]['cup'])} cup")]], colWidths=[CW / 4] * 4)
-k.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, -1), BG2), ('BOX', (0, 0), (-1, -1), 0.5, GARIS), ('INNERGRID', (0, 0), (-1, -1), 0.5, GARIS), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
-st += [k, Spacer(1, 6)]
-T = [['Rider'] + [f"{hari_singkat(x)}<br/>{D(x).day}/{D(x).month}" for x in hari_w] + ['Total', 'Pekan lalu', 'Naik / turun', 'Hari jualan', 'Rata² / hari jualan']]
+# ============ 1: Ringkasan singkat + Penjualan per karyawan
+st += [Paragraph('Penjualan per karyawan', H1), Paragraph(f"Cup = cup + cookies + cup gratis kartu stamp. Dibandingkan pekan lalu ({p['label']}).", SUB)]
+ring = [f"Total tim <b>{angka(tot_w)} cup</b>, {'naik' if c >= 0 else 'turun'} {angka(abs(c))}% dari pekan lalu ({angka(tot_p)} cup). Paling ramai {nh(ramai[0])} ({angka(ramai[1])} cup), paling sepi {nh(sepi[0])} ({angka(sepi[1])} cup).",
+        f"Cup terbanyak: <b>{top}</b> ({angka(RN[top]['cup'])} cup)." + (f" Naik dari pekan lalu: {', '.join(naik)}." if naik else '') + (f" Turun dari pekan lalu: {', '.join(turun)}." if turun else '')]
+if on: ring.append(f"Target {BULAN_P[bl.month - 1]}: " + ', '.join(f"{r['rider']} sudah tembus 1.000 cup ({angka(r['total'])})" if r['total'] >= 1000 else f"{r['rider']} tinggal {angka(1000 - r['total'])} cup lagi ke 1.000" for r in on) + '.')
+kotak = Table([[[Paragraph(x, st_('rk', fontSize=10, leading=13, leftIndent=10), bulletText='•') for x in ring]]], colWidths=[CW])
+kotak.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, -1), H3), ('TOPPADDING', (0, 0), (-1, -1), 5), ('BOTTOMPADDING', (0, 0), (-1, -1), 6), ('LEFTPADDING', (0, 0), (-1, -1), 8)]))
+st += [kotak, Spacer(1, 7)]
+T = [['Karyawan'] + [f"{hari_singkat(x)}<br/>{D(x).day}/{D(x).month}" for x in hari_w] + ['Total cup', 'Pekan lalu', 'vs pekan lalu', 'Hari jualan', 'Rata²/hari', 'Gratis', 'Pecah']]
+strip = lambda v: angka(v) if v else '–'
 for n in aktif:
     r = RN[n]
-    T.append([f'<b>{n}</b>'] + [angka(v) if x not in r['libur'] else '–' for x, v in r['per'].items()] + [f"<b>{angka(r['cup'])}</b>", angka(RP[n]['cup']) if RP[n]['cup'] else '–', chg(r['cup'], RP[n]['cup']), r['hari_jual'], angka(r['rata'], 1)])
+    T.append([f'<b>{n}</b>'] + [angka(v) if x not in r['libur'] else '–' for x, v in r['per'].items()] + [f"<b>{angka(r['cup'])}</b>", strip(RP[n]['cup']), chg(r['cup'], RP[n]['cup']), f"{r['hari_jual']}/7", angka(r['rata'], 1), angka(r['gratis']), angka(r['pecah'])])
 lw, lp = sum(RN[n]['cup'] for n in lain), sum(RP[n]['cup'] for n in lain)
-if lw or lp: T.append(['Rider lain'] + [angka(sum(RN[n]['per'][x] for n in lain)) if sum(RN[n]['per'][x] for n in lain) else '–' for x in hari_w] + [angka(lw) if lw else '–', angka(lp) if lp else '–', '', '', ''])
-T.append(['<b>Total tim</b>'] + [f'<b>{angka(v)}</b>' for v in tim_w] + [f'<b>{angka(tot_w)}</b>', f'<b>{angka(tot_p)}</b>', chg(tot_w, tot_p), '', ''])
-st.append(tabel(T, [CW * .15] + [CW * .058] * 7 + [CW * .075, CW * .085, CW * .095, CW * .08, CW * .109], True))
-st.append(Paragraph('Tanda – artinya tidak jualan di hari itu.' + (' Rider lain = rider yang sekarang sudah tidak berjualan.' if lw or lp else ''), NOTE))
-st.append(dua([Paragraph('Cup tim per hari', H2S), img('tim_hari.png', CW * .47)], [Paragraph('Cup per rider', H2S), img('tim_rider.png', CW * .47)]))
-st.append(PageBreak())
+if lw or lp: T.append(['Rider lain'] + [strip(sum(RN[n]['per'][x] for n in lain)) for x in hari_w] + [strip(lw), strip(lp)] + [''] * 5)
+T.append(['<b>Total</b>'] + [f'<b>{angka(v)}</b>' for v in tim_w] + [f'<b>{angka(tot_w)}</b>', f'<b>{angka(tot_p)}</b>', chg(tot_w, tot_p)] + [''] * 4)
+st += [tabel(T, [CW * .13] + [CW * .054] * 7 + [CW * .07, CW * .075, CW * .085, CW * .07, CW * .08, CW * .056, CW * .056], True), Spacer(1, 3), Paragraph('“–” = tidak jualan di hari itu. ' + (NL if lw or lp else ''), NOTE)]
+st += [dua([Paragraph('Cup pekan ini vs pekan lalu', H2S), img('tim_rider.png', CW * .43)], [Paragraph('Tren cup 8 pekan', H2S), img('tim_tren.png', CW * .43)]), PageBreak()]
 
-# ---- 2. Harian per rider
-st += [Paragraph('Per hari: pekan ini dan pekan lalu', H1), Paragraph('Hari yang sama dibandingkan. Hijau tua = pekan ini, hijau muda = pekan lalu.', SUB), img('tim_rider_hari.png', CW)]
-st.append(PageBreak())
-
-# ---- 3. Histori 8 pekan
-st += [Paragraph('8 pekan terakhir', H1), Paragraph('Jumlah cup per pekan (Sabtu–Jumat)', SUB)]
-T = [['Rider'] + [x['label2'].replace('–', '–<br/>') for x in W] + ['Rata² / pekan']]
+# ============ 2: Harian per rider + histori
+st += [Paragraph('Perbandingan harian & histori 8 pekan', H1), Paragraph('Hijau tua = pekan ini, hijau muda = pekan lalu di hari yang sama', SUB), img('tim_rider_hari.png', CW)]
 def rata(v): z = [x for x in v if x]; return angka(sum(z) / len(z)) if z else '–'
-for n in aktif: T.append([f'<b>{n}</b>'] + [angka(v) if v else '–' for v in hist[n]] + [rata(hist[n])])
-if any(hist_lain): T.append(['Rider lain'] + [angka(v) if v else '–' for v in hist_lain] + [rata(hist_lain)])
-T.append(['<b>Total tim</b>'] + [f'<b>{angka(v)}</b>' for v in hist_tim] + [f'<b>{rata(hist_tim)}</b>'])
-st += [tabel(T, [CW * .16] + [CW * .092] * 8 + [CW * .104], True), Paragraph('Rata-rata dihitung dari pekan yang ada penjualannya.' + (' Rider lain = rider yang sekarang sudah tidak berjualan.' if any(hist_lain) else ''), NOTE)]
-st.append(dua([Paragraph('Total tim', H2S), img('tim_pekan.png', CW * .47)], [Paragraph('Per rider', H2S), img('tim_tren.png', CW * .47)]))
-st.append(PageBreak())
+T = [['Cup per pekan'] + [x['label2'] for x in W] + ['Rata²']]
+for n in aktif: T.append([f'<b>{n}</b>'] + [strip(v) for v in hist[n]] + [rata(hist[n])])
+if any(hist_lain): T.append(['Rider lain'] + [strip(v) for v in hist_lain] + [rata(hist_lain)])
+T.append(['<b>Total</b>'] + [f'<b>{angka(v)}</b>' for v in hist_tim] + [f'<b>{rata(hist_tim)}</b>'])
+st += [Paragraph('Histori 8 pekan', H2S), tabel(T, [CW * .13] + [CW * .1] * 8 + [CW * .07], True), Paragraph('Rata² dihitung dari pekan yang ada penjualannya. ' + (NL if any(hist_lain) else ''), NOTE), PageBreak()]
 
-# ---- 4. Target 1.000 cup
-TG = {r['rider']: r for r in target_bulan(d)}; raw = {r['rider']: r for r in d['tmKini']['riders']}
-ada = [x for r in raw.values() for x, v in r['perHari'].items() if v]
-sd = max(ada) if ada else d['hariIni']; b = D(d['hariIni'])
-st += [Paragraph(f'Menuju 1.000 cup, {BULAN_P[b.month - 1]} {b.year}', H1), Paragraph(f'Cup yang sudah terkumpul sampai {tgl_panjang(sd)}', SUB)]
-T = [['Rider', 'Sudah terkumpul', 'Kurang ke 1.000', 'Sisa hari kerja', 'Rata² / hari jualan', 'Perlu jual per hari']]; G = []
-for n in sorted((x for x in aktif if x in TG), key=lambda x: -TG[x]['total']):
-    r = TG[n]; hj = [v for v in raw[n]['perHari'].values() if v]
-    T.append([f'<b>{n}</b>', f"{angka(r['total'])} cup", 'tercapai' if r['total'] >= 1000 else f"{angka(1000 - r['total'])} cup", f"{r['sisa_hari']} hari", angka(sum(hj) / len(hj), 1) if hj else '–',
-              'tercapai' if r['ph1'] == 0 else ('–' if r['ph1'] is None else f"<b>{r['ph1']} cup</b>")])
-    G.append((n, r['total']))
-st += [tabel(T, [CW * .2] + [CW * .16] * 5), Spacer(1, 10)]
-C.cup_target(G, TMP + '/tim_target.png'); st.append(img('tim_target.png', CW * .85))
+# ============ 3: Target
+st += [Paragraph(f'Progres target {bulan}', H1), Paragraph(f"Target harian = sisa cup ÷ sisa hari kerja mulai hari ini ({tgl_pendek(d['hariIni'])}) sampai akhir periode.", SUB)]
+T = [['Rider', 'Cup terkumpul', 'Rata²/hari jualan', 'Sisa hari kerja', 'Target/hari ke 1.000', 'Target/hari ke 2.000', 'Proyeksi akhir bulan', 'Prediksi']]
+ph = lambda v: '<b>tercapai</b>' if v == 0 else ('–' if v is None else str(v))
+for r in TG:
+    pr = r['proyeksi']; pred = 'Tembus 2.000' if pr >= 2000 else 'Tembus 1.000' if pr >= 1000 else 'Perlu dikejar' if pr >= 800 else 'Belum tercapai'
+    T.append([f"<b>{r['rider']}</b>", angka(r['total']), angka(r['rata'], 1), r['sisa_hari'], ph(r['ph1']), ph(r['ph2']), angka(pr), f"<font color=\"{'#627427' if pr >= 1000 else '#C2410C'}\">{pred}</font>"])
+st += [tabel(T, [CW * .13, CW * .11, CW * .125, CW * .11, CW * .135, CW * .135, CW * .135, CW * .12]), Spacer(1, 6), img('tim_target.png', CW * .8), Paragraph('Proyeksi = cup terkumpul + rata-rata cup per hari jualan × sisa hari kerja.', NOTE)]
 doc.build(st); open(os.path.splitext(out)[0] + '.txt', 'w').write(teks_tim(d)); print('PDF', out)
